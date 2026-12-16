@@ -21,3 +21,5 @@ jobs:
       - run: |
           python -m pip install --only-binary=:all: "cryptography==51.0.1"
       - run: python -B -m unittest discover -s tests -p test_fzor.py -v
+      - run: python -B -m unittest discover -s tests -p test_multicore.py -k ResourceTests -v
+      - run: python -B -m unittest discover -s tests -p test_multicore.py -k ControlHTTPTests -v
