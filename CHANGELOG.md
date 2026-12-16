@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0-rc1-fix1 — Ubuntu installer maintenance
+- Create compute.db exclusively with mode 0600 before coordinator initialization. Check its mode and owner.
+- Add an in-place permission repair for existing isolated RC1 hosts. Avoid a transient assertion traceback while awaiting the worker.
+- No changes to the protocol, Windows binaries, service keys or enrollment.
+
 ## 0.6.0-rc1 — experimental multicore/control candidate
 - Explicit bounded parallel child processes, coordinator-authorized slots, independent CPU and RAM ceilings.
 - Signed aggregate RAM/slots, strict quarantine of concurrent leases, loopback-only browser control with saved consent.

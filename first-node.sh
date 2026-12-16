@@ -41,7 +41,17 @@ done
 install -d -m 755 "$P"
 install -m 644 *.py "$P/"
 install -m 755 first-node.sh "$P/"
+# Initialize under the service identity with private permissions before systemd starts.
+runuser -u "$CU" -- /usr/bin/python3 -I -B - "$C/compute.db" <<'PYDB'
+import os, sys
+fd = os.open(sys.argv[1], os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+try:
+    os.fchmod(fd, 0o600)
+finally:
+    os.close(fd)
+PYDB
 pub=$(runuser -u "$CU" -- /usr/bin/python3 -B "$P/coordinator.py" --data "$C" init | /usr/bin/python3 -c 'import json,sys; print(json.load(sys.stdin)["public"])')
+[[ $(stat -c '%a:%U' "$C/compute.db") == "600:$CU" ]] || { echo 'Unexpected database permissions'; exit 1; }
 for role in worker requester; do
   if [[ $role == worker ]]; then dir=$W; account=$WU; id=founder-worker; extra=(--consent); else dir=$R; account=$RU; id=founder-requester; extra=(); fi
   runuser -u "$account" -- /usr/bin/python3 -B "$P/client.py" --config "$dir/node.json" init --id "$id" --role "$role" --url http://127.0.0.1:18790 --public "$pub" --allow-loopback-http "${extra[@]}" > "$C/$role.public.json"
@@ -119,7 +129,7 @@ curl --noproxy "*" -fsS http://127.0.0.1:18790/health | /usr/bin/python3 -c 'imp
 systemctl start fzor06-worker.service
 # Signed capacity and online count, not a mere systemctl active check.
 for i in {1..20}; do
-  if runuser -u "$RU" -- /usr/bin/python3 -B "$P/network_view.py" --config "$R/node.json" | /usr/bin/python3 -c 'import sys,json; d=json.load(sys.stdin); assert d["workers_online"]==1 and d["reported_cpu_millicores"]>0'; then break; fi
+  if runuser -u "$RU" -- /usr/bin/python3 -B "$P/network_view.py" --config "$R/node.json" | /usr/bin/python3 -c 'import sys,json; d=json.load(sys.stdin); sys.exit(0 if d["workers_online"]==1 and d["reported_cpu_millicores"]>0 else 1)'; then break; fi
   sleep 1
 done
 runuser -u "$RU" -- /usr/bin/python3 -B "$P/network_view.py" --config "$R/node.json" | /usr/bin/python3 -c 'import sys,json; d=json.load(sys.stdin); assert d["workers_online"]==1 and d["reported_cpu_millicores"]>0; print(json.dumps(d,indent=2))'

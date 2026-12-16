@@ -1,6 +1,10 @@
 # FZOR — Open Reasoning
 
-Experimental release: **0.6.0-rc1** (multicore and local control candidate; real host acceptance pending).
+**0.6.0-rc1-fix1** · Linux installer maintenance release. Runtime and Windows client remain 0.6.0-rc1. [Original RC1 research archive on Zenodo](https://doi.org/10.5281/zenodo.25275360).
+
+One operator-reported Ubuntu host completed 10 verified fragments with six slots. Windows 0.6 and multi-host acceptance remain pending. The compute pilot is closed.
+
+**Existing RC1 nodes:** Do not rerun first-node.sh. Check the owner and mode of /var/lib/fzor06-coordinator/compute.db. Run the included fix-db-mode.sh as root for the standard isolated installation. It only restricts permissions on the existing coordinator database and present SQLite sidecars. No restart or database migration. For fresh installs use the attached Source ZIP and its matching checksum file. Replace RC1 with RC1_fix1 in the archive names in the original installation guide.
 
 **Open Reasoning · Individual Memory. Collective Power.**
 
@@ -15,7 +19,7 @@ Founded by **DU**. Read the [manifesto](MANIFESTO.md). Our mission is to make us
 We welcome contributors, researchers and testers: see [CONTRIBUTING.md](CONTRIBUTING.md). The source is intended for public reviewed pull requests; the compute network itself is still a private pilot. [Roadmap](docs/ROADMAP.md) covers future contribution accounting and a possible blockchain/token research layer — **no token or cryptocurrency is currently issued, promised or sold**. [Support and funding](SUPPORT.md) explains how voluntary donations may support development; the maintainer-designated [Bitcoin mainnet address](SUPPORT.md#bitcoin-btc) is available for voluntary donations.
 
 ## What's available
-- **0.6 candidate**: opt-in 1–16 concurrent independent compute slots per worker identity, with separate server authorization, Linux cgroup CPU/RAM verification, Windows Job Object limits, local browser resource control, and signed aggregate CPU/RAM/slot/work statistics. One node is one worker credential, regardless of parallelism. Native 0.6 Linux systemd and Windows acceptance remain required.
+- **0.6 candidate**: opt-in 1–16 concurrent independent compute slots per worker identity, with separate server authorization, Linux cgroup CPU/RAM verification, Windows Job Object limits, local browser resource control, and signed aggregate CPU/RAM/slot/work statistics. One node is one worker credential, regardless of parallelism. Broader Linux and Windows validation remains required.
 - [First isolated permanent Ubuntu server](docs/SINGLE_SERVER_06_RU.md) and [multicore control](docs/MULTICORE_RU.md). The first-server installer binds only to loopback, creates separate accounts, and enables only new services after exact acceptance. Never run on an old pilot directory.
 - Ubuntu 24.04 coordinator and workers; durable SQLite queue, signed leases, fencing, exact verification, cache and local-first adaptive routing.
 - Authenticated aggregate network statistics for each enrolled requester or worker. Local browser dashboard (loopback only) and JSON CLI. Capacity is a worker-reported CPU quota, not an independently measured benchmark or FLOPS. Accounts are credentials, not unique humans.

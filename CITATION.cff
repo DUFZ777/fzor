@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "Please cite FZOR and specify the release used in your experiments."
+type: software
+title: "FZOR — Open Reasoning: Verifiable Volunteer Computing for Bounded Numerical Tasks"
+authors:
+  - name: "DU"
+repository-code: "https://github.com/DUFZ777/fzor"
+license: Apache-2.0
+keywords:
+  - volunteer computing
+  - distributed computing
+  - reproducibility
+  - numerical computing
