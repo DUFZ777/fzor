@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0-rc1 — experimental multicore/control candidate
+- Explicit bounded parallel child processes, coordinator-authorized slots, independent CPU and RAM ceilings.
+- Signed aggregate RAM/slots, strict quarantine of concurrent leases, loopback-only browser control with saved consent.
+- Isolated one-host lab and new persistent local-only VPS installer. Native systemd/Windows and WAN validation remain gates; no public network or unattended code update.
+
 ## 0.5.0-rc1-doc2 — CI configuration, documentation/package revision
 - Publish DU-designated voluntary BTC receiving address and funding policy.
 - Add sanitized operator acceptance summaries; clarify Windows 11 local vs remaining Windows 10/WAN tests.

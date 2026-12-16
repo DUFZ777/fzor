@@ -1,0 +1,139 @@
+#!/usr/bin/env bash
+# New, private, loopback-only single-host FZOR 0.6 pilot. No existing pilot touched.
+set -Eeuo pipefail
+cd "$(dirname "$(readlink -f "$0")")"
+[[ $(id -u) == 0 && ${1:-} == --confirm-new-isolated-node ]] || { echo 'Root: bash first-node.sh --confirm-new-isolated-node [slots] [RAM_MiB]'; exit 2; }
+slots=${2:-6}; memory=${3:-4096}
+[[ $slots =~ ^[0-9]+$ && $memory =~ ^[0-9]+$ ]] || exit 2
+[[ $slots -ge 1 && $slots -le 16 && $memory -ge $((slots*256)) && $memory -le 65536 ]] || exit 2
+P=/opt/fzor-06; C=/var/lib/fzor06-coordinator; W=/var/lib/fzor06-worker; R=/var/lib/fzor06-requester
+CU=fzor06-coordinator; WU=fzor06-worker; RU=fzor06-requester
+systemctl --version | head -1
+[[ "$(timedatectl show -p NTPSynchronized --value)" == yes ]] || { echo 'Clock not synchronized'; exit 1; }
+/usr/bin/python3 -B verify_release.py
+/usr/bin/python3 -B - "$slots" "$memory" <<'PY'
+import os,sys,socket
+from quota_guard import worker_limits
+from protocol import key_from,new_key
+n=int(sys.argv[1]); m=int(sys.argv[2]); worker_limits(n*100,n,m)
+assert n<=len(os.sched_getaffinity(0)), 'CPU count insufficient'
+assert int(open('/proc/meminfo').readline().split()[1])//1024 >= m+1024, 'RAM insufficient'
+key_from(new_key())
+with socket.socket() as s:s.bind(('127.0.0.1',18790))
+PY
+for path in "$P" "$C" "$W" "$R" /etc/systemd/system/fzor06-coordinator.service /etc/systemd/system/fzor06-worker.service; do
+  [[ ! -e $path ]] || { echo "Existing dedicated node: $path; do not overwrite"; exit 1; }
+done
+for unit in fzor06-coordinator.service fzor06-worker.service; do
+  [[ "$(systemctl show "$unit" -p LoadState --value)" == not-found ]] || { echo "Existing unit $unit"; exit 1; }
+done
+for name in "$CU" "$WU" "$RU"; do
+  if getent passwd "$name" >/dev/null; then echo "Existing account $name; refuse"; exit 1; fi
+done
+# No package install, no VPN/firewall modifications, no unrelated service stops.
+cleanup() { systemctl stop fzor06-worker.service fzor06-coordinator.service 2>/dev/null || true; echo 'New units stopped after failure. Existing pilot untouched. New files retained for diagnosis.' >&2; }
+trap cleanup ERR
+for pair in "$CU:$C" "$WU:$W" "$RU:$R"; do
+  name=${pair%%:*}; dir=${pair#*:}
+  useradd --system --user-group --home-dir "$dir" --shell /usr/sbin/nologin "$name"
+  install -d -m 700 -o "$name" -g "$name" "$dir"
+done
+install -d -m 755 "$P"
+install -m 644 *.py "$P/"
+install -m 755 first-node.sh "$P/"
+pub=$(runuser -u "$CU" -- /usr/bin/python3 -B "$P/coordinator.py" --data "$C" init | /usr/bin/python3 -c 'import json,sys; print(json.load(sys.stdin)["public"])')
+for role in worker requester; do
+  if [[ $role == worker ]]; then dir=$W; account=$WU; id=founder-worker; extra=(--consent); else dir=$R; account=$RU; id=founder-requester; extra=(); fi
+  runuser -u "$account" -- /usr/bin/python3 -B "$P/client.py" --config "$dir/node.json" init --id "$id" --role "$role" --url http://127.0.0.1:18790 --public "$pub" --allow-loopback-http "${extra[@]}" > "$C/$role.public.json"
+  chown "$CU:$CU" "$C/$role.public.json"; chmod 600 "$C/$role.public.json"
+  hash=$(sha256sum "$C/$role.public.json" | cut -d' ' -f1)
+  runuser -u "$CU" -- /usr/bin/python3 -B "$P/coordinator.py" --data "$C" enroll "$C/$role.public.json" --sha256 "$hash"
+done
+runuser -u "$CU" -- /usr/bin/python3 -B "$P/coordinator.py" --data "$C" set-slots founder-worker "$slots"
+cat > /etc/systemd/system/fzor06-coordinator.service <<EOF
+[Unit]
+Description=FZOR 0.6 isolated coordinator (loopback only)
+After=network.target
+[Service]
+User=$CU
+Group=$CU
+ExecStart=/usr/bin/python3 -B $P/transport.py --data $C --host 127.0.0.1 --port 18790
+Restart=on-failure
+RestartSec=5
+CPUQuota=200%
+MemoryMax=768M
+MemorySwapMax=0
+TasksMax=80
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=$C
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+[Install]
+WantedBy=multi-user.target
+EOF
+cat > /etc/systemd/system/fzor06-worker.service <<EOF
+[Unit]
+Description=FZOR 0.6 isolated multicore worker
+After=fzor06-coordinator.service
+Wants=fzor06-coordinator.service
+[Service]
+User=$WU
+Group=$WU
+ExecStart=/usr/bin/python3 -B $P/worker.py --config $W/node.json --parallel $slots --memory-mib $memory
+Environment=OROS_CPU_QUOTA_PERCENT=$((slots*100))
+Environment=FZOR_WORKER_SLOTS=$slots
+Environment=FZOR_WORKER_MEMORY_MIB=$memory
+CPUQuota=$((slots*100))%
+MemoryMax=${memory}M
+MemorySwapMax=0
+TasksMax=$((32+slots*4))
+Restart=on-failure
+RestartSec=5
+RestartPreventExitStatus=77
+KillMode=control-group
+TimeoutStopSec=15
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=$W
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+[Install]
+WantedBy=multi-user.target
+EOF
+systemd-analyze verify /etc/systemd/system/fzor06-coordinator.service /etc/systemd/system/fzor06-worker.service
+systemctl daemon-reload
+systemctl start fzor06-coordinator.service
+for i in {1..15}; do curl --noproxy "*" -fsS --max-time 2 http://127.0.0.1:18790/health && break; sleep 1; done
+curl --noproxy "*" -fsS http://127.0.0.1:18790/health | /usr/bin/python3 -c 'import sys,json; assert json.load(sys.stdin)["version"]=="0.6.0-rc1"'
+systemctl start fzor06-worker.service
+# Signed capacity and online count, not a mere systemctl active check.
+for i in {1..20}; do
+  if runuser -u "$RU" -- /usr/bin/python3 -B "$P/network_view.py" --config "$R/node.json" | /usr/bin/python3 -c 'import sys,json; d=json.load(sys.stdin); assert d["workers_online"]==1 and d["reported_cpu_millicores"]>0'; then break; fi
+  sleep 1
+done
+runuser -u "$RU" -- /usr/bin/python3 -B "$P/network_view.py" --config "$R/node.json" | /usr/bin/python3 -c 'import sys,json; d=json.load(sys.stdin); assert d["workers_online"]==1 and d["reported_cpu_millicores"]>0; print(json.dumps(d,indent=2))'
+pid=$(systemctl show fzor06-worker.service -p MainPID --value)
+/usr/bin/python3 -B - "$P" "$pid" "$slots" "$memory" <<'PY'
+import sys
+sys.path.insert(0,sys.argv[1])
+from quota_guard import verify_worker_cap
+n=int(sys.argv[3]);print(verify_worker_cap(n*100,n,int(sys.argv[4]),sys.argv[2]))
+PY
+# A cold, multi-fragment, exact acceptance campaign on the new network.
+campaign=$(runuser -u "$RU" -- /usr/bin/python3 -B "$P/client.py" --config "$R/node.json" create prime-count-v1 '{"limit":1000000,"chunk":100000}' --public-confirmed | /usr/bin/python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+runuser -u "$RU" -- /usr/bin/python3 -B "$P/client.py" --config "$R/node.json" wait "$campaign" --timeout 120 | /usr/bin/python3 -c 'import sys,json; d=json.load(sys.stdin)["campaigns"][0]; assert d["state"]=="done" and d["manifest"]["data"]["result"]=={"prime_count":78498}; print("Verified: primes <= 1,000,000 = 78,498")'
+# Enable persistent boot only after verified health/capacity and exact result.
+systemctl enable fzor06-coordinator.service fzor06-worker.service
+trap - ERR
+echo 'New isolated FZOR services active and enabled; old pilot untouched. No public enrollment or external listener.'

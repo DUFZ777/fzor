@@ -2,7 +2,7 @@
 import base64, hashlib, json, math, secrets, time
 from fractions import Fraction
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
-VERSION='0.5.0-rc1'; CONTRACT='licore-public-int-v1'; LEASE=45; VERIFY_TTL=45
+VERSION='0.6.0-rc1'; CONTRACT='licore-public-int-v1'; LEASE=45; VERIFY_TTL=45
 OPS=('prime-count-v1','variance-int-v1','monte-carlo-pi-v1')
 MAX_BODY=65536; MASK=(1<<64)-1
 

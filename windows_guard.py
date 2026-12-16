@@ -9,6 +9,14 @@ def cpu_rate(percent, logical):
         raise ValueError('Windows pilot requires 1–10% consent and 1–64 logical CPUs')
     return min(percent*100,10000//logical) # hundredths of total machine CPU percent
 
+def modern_cpu_rate(percent,logical,slots):
+    if type(percent) is not int or not 1<=percent<=100 or type(logical) is not int or not 1<=logical<=64 or type(slots) is not int or not 1<=slots<=min(16,logical):
+        raise ValueError('invalid Windows resource consent')
+    rate=min(percent*100,slots*10000//logical)
+    if slots!=(rate*logical+9999)//10000:
+        raise ValueError('slot count must match CPU ceiling rounded up')
+    return rate
+
 class Cpu(C.Structure):
     _fields_=[('ControlFlags',W.DWORD),('CpuRate',W.DWORD)]
 class Basic(C.Structure):
@@ -21,7 +29,7 @@ class Power(C.Structure):
     _fields_=[('ACLineStatus',C.c_ubyte),('BatteryFlag',C.c_ubyte),('BatteryLifePercent',C.c_ubyte),('SystemStatusFlag',C.c_ubyte),('BatteryLifeTime',W.DWORD),('BatteryFullLifeTime',W.DWORD)]
 
 class WindowsGuard:
-    def __init__(self,percent):
+    def __init__(self,percent,slots=1,memory_mib=256,modern=False):
         if os.name!='nt': raise ValueError('Windows only')
         k=C.WinDLL('kernel32',use_last_error=True); self.k=k
         def bind(name,restype,*args):
@@ -36,13 +44,17 @@ class WindowsGuard:
         bind('SetPriorityClass',W.BOOL,W.HANDLE,W.DWORD)
         bind('GetSystemPowerStatus',W.BOOL,C.POINTER(Power))
         bind('CloseHandle',W.BOOL,W.HANDLE)
-        self.logical=int(k.GetActiveProcessorCount(0xffff)); self.rate=cpu_rate(percent,self.logical)
+        self.logical=int(k.GetActiveProcessorCount(0xffff)); self.modern=modern
+        if modern and (type(memory_mib) is not int or not 128<=memory_mib<=65536): raise ValueError('invalid memory consent')
+        if not modern and (slots!=1 or memory_mib!=256): raise ValueError('legacy limits')
+        self.rate=modern_cpu_rate(percent,self.logical,slots) if modern else cpu_rate(percent,self.logical)
+        self.slots=slots; self.memory=memory_mib*1024*1024; self.processes=slots+7
         self.power_check()
         self.h=k.CreateJobObjectW(None,None)
         if not self.h: raise C.WinError(C.get_last_error())
         try:
             lim=Limits(); lim.BasicLimitInformation.LimitFlags=0x2000|0x200|0x8 # kill on close, job memory, process count
-            lim.BasicLimitInformation.ActiveProcessLimit=8; lim.JobMemoryLimit=256*1024*1024
+            lim.BasicLimitInformation.ActiveProcessLimit=self.processes; lim.JobMemoryLimit=self.memory
             self.check(k.SetInformationJobObject(self.h,9,C.byref(lim),C.sizeof(lim)))
             cpu=Cpu(1|4,self.rate) # enable | HARD_CAP
             self.check(k.SetInformationJobObject(self.h,15,C.byref(cpu),C.sizeof(cpu)))
@@ -63,7 +75,7 @@ class WindowsGuard:
         self.check(k.IsProcessInJob(k.GetCurrentProcess(),self.h,C.byref(member)))
         cpu=Cpu(); self.check(k.QueryInformationJobObject(self.h,15,C.byref(cpu),C.sizeof(cpu),None))
         lim=Limits(); self.check(k.QueryInformationJobObject(self.h,9,C.byref(lim),C.sizeof(lim),None))
-        if not member.value or cpu.ControlFlags!=5 or not 0<cpu.CpuRate<=self.rate or lim.BasicLimitInformation.LimitFlags&0x2208!=0x2208 or not 0<lim.JobMemoryLimit<=256*1024*1024 or not 0<lim.BasicLimitInformation.ActiveProcessLimit<=8:
+        if not member.value or cpu.ControlFlags!=5 or not 0<cpu.CpuRate<=self.rate or lim.BasicLimitInformation.LimitFlags&0x2208!=0x2208 or not 0<lim.JobMemoryLimit<=self.memory or not 0<lim.BasicLimitInformation.ActiveProcessLimit<=self.processes:
             raise ValueError('Windows job limit verification failed')
         cap=cpu.CpuRate*self.logical//10
-        return {'logical_cpus':self.logical,'cpu_millicores':cap}
+        return {'logical_cpus':self.logical,'cpu_millicores':cap,**({'slots':self.slots,'memory_mib':lim.JobMemoryLimit//1024**2} if self.modern else {})}

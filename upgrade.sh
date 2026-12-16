@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# RC3 or RC4 Final -> FZOR 0.5 RC1 code-only upgrade. Deliberately preserves systemd units, state, keys and networking.
+# RC3/RC4/0.5 doc2 -> FZOR 0.6 RC1 code-only upgrade. Deliberately preserves systemd units, state, keys and networking.
 set -Eeuo pipefail
 umask 077
 [[ $(id -u) == 0 ]] || { echo 'Run as root'; exit 1; }
@@ -10,10 +10,10 @@ MODE=${1:---check}
 [[ -d "$P" && ! -L "$P" && ! -L "$P/docs" && $(stat -c %u "$P") == 0 ]] || { echo 'Missing or unsafe existing installation'; exit 1; }
 /usr/bin/python3 -B verify_release.py
 BASE=''
-for manifest in RC4_FINAL_INSTALLED_SHA256SUMS RC3_INSTALLED_SHA256SUMS; do
+for manifest in RC05_DOC2_INSTALLED_SHA256SUMS RC4_FINAL_INSTALLED_SHA256SUMS RC3_INSTALLED_SHA256SUMS; do
   if ( cd "$P"; sha256sum --status -c "$SRC/$manifest" ); then BASE=$manifest; break; fi
 done
-[[ -n "$BASE" ]] || { echo 'Installed code differs from known RC3 or RC4 Final. Stop; review local modifications.'; exit 1; }
+[[ -n "$BASE" ]] || { echo 'Installed code differs from known RC3, RC4 Final or RC05 doc2. Stop; review local modifications.'; exit 1; }
 while read -r hash file; do
   [[ -f "$P/$file" && ! -L "$P/$file" && $(stat -c %u "$P/$file") == 0 ]] || { echo "Unsafe/missing baseline file: $file"; exit 1; }
 done < "$BASE"
@@ -49,7 +49,7 @@ fi
 PYTHONDONTWRITEBYTECODE=1 /usr/bin/python3 -m unittest discover -s tests -v
 read -rp 'Confirm code-only upgrade, services remain stopped. Type yes: ' CONFIRM
 [[ "$CONFIRM" == yes ]] || exit 1
-STAGE=$(mktemp -d /opt/.fzor-05.XXXXXX); BACKUP=$(mktemp -d /opt/licore-rs-pilot.pre05-backup.XXXXXX)
+STAGE=$(mktemp -d /opt/.fzor-06.XXXXXX); BACKUP=$(mktemp -d /opt/licore-rs-pilot.pre06-backup.XXXXXX)
 trap 'rm -rf -- "$STAGE"' EXIT
 cp -a "$P/." "$STAGE/"
 install -m 644 *.py "$STAGE/"
@@ -61,4 +61,4 @@ mv -- "$P" "$BACKUP/installed"
 if ! mv -- "$STAGE" "$P"; then mv -- "$BACKUP/installed" "$P"; exit 1; fi
 trap - EXIT
 printf 'Code upgraded. Backup: %s/installed\n' "$BACKUP"
-echo 'No units, secrets, database, firewall or VPN changed. Existing quota drop-ins must remain valid; additive telemetry and contribution tables/indexes are created at coordinator startup. Recheck host before restart.'
+echo 'No units, secrets, database, firewall or VPN changed. Existing quota drop-ins must remain valid; additive telemetry, slot, resource and contribution tables/indexes are created at coordinator startup. Recheck host before restart.'
