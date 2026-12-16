@@ -1,6 +1,6 @@
 # FZOR — Open Reasoning
 
-Experimental release: **0.5.0-rc1-doc1** (runtime 0.5.0-rc1).
+Experimental release: **0.5.0-rc1-doc2** (runtime 0.5.0-rc1).
 
 **Open Reasoning · Individual Memory. Collective Power.**
 

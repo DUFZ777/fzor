@@ -1,9 +1,10 @@
 # Changelog
 
-## 0.5.0-rc1-doc1 — documentation/package revision
+## 0.5.0-rc1-doc2 — CI configuration, documentation/package revision
 - Publish DU-designated voluntary BTC receiving address and funding policy.
 - Add sanitized operator acceptance summaries; clarify Windows 11 local vs remaining Windows 10/WAN tests.
 - List NumPy for optional Neural Lab; clarify publication procedure and release names.
+- Fix Windows CI YAML parsing (block scalar for pip install command).
 - No runtime/protocol changes. Closed pilot only.
 
 ## 0.5.0-rc1 — experimental research
