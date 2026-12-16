@@ -1,0 +1,20 @@
+# Changelog
+
+## 0.5.0-rc1-doc1 — documentation/package revision
+- Publish DU-designated voluntary BTC receiving address and funding policy.
+- Add sanitized operator acceptance summaries; clarify Windows 11 local vs remaining Windows 10/WAN tests.
+- List NumPy for optional Neural Lab; clarify publication procedure and release names.
+- No runtime/protocol changes. Closed pilot only.
+
+## 0.5.0-rc1 — experimental research
+- Keep RC3/RC4 public numeric contract, state and keys; upgrade accepts an exact known installed baseline.
+- Add bounded owner-approved local compute plans and signed fresh-address contribution receipts.
+- Bound total HTTP read and TLS handshake duration; reject nonfinite JSON.
+- Add optional isolated tiny transformer training/sharded execution experiment, signed Safetensors manifests and local replica failover.
+- Founder: DU. Publish manifesto, economics, research and threat model; no token, public enrollment, WAN LLM or production claim.
+
+## 0.4.0-rc4
+- Participant-visible aggregate stats and experimental Windows source client with local laboratory.
+
+## 0.4.0-rc3
+- Adaptive local-first routing and verified CPU guards; five-VPS field report (operator-reported) retained.

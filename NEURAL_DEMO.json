@@ -1,0 +1,21 @@
+{
+  "parameters": 18576,
+  "steps": 160,
+  "training_tokens": 61440,
+  "evaluation_loss_before": 2.975351095199585,
+  "evaluation_loss_after": 0.16233853995800018,
+  "synthetic_data": true,
+  "evaluation_note": "Independent seeded sample of same synthetic distribution; not a natural-language or out-of-distribution benchmark.",
+  "architecture": "tiny causal transformer; 2 blocks",
+  "stages": 4,
+  "max_logit_error": 0.0,
+  "predicted_next_token": 13,
+  "tamper_rejected": true,
+  "replica_recovered_stages": [
+    "block0"
+  ],
+  "replica_max_logit_error": 0.0,
+  "elapsed_s": 20.631,
+  "torch": "2.10.0+cpu",
+  "scope": "one CPU machine, separate local processes, synthetic tokens; not WAN, not large LLM, no speedup claim"
+}

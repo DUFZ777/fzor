@@ -1,0 +1,3 @@
+# Community conduct
+
+Contribute respectfully. Focus criticism on technical claims and reproducible evidence, not people. Do not publish private data, credentials, operational endpoints or unapproved workloads. No harassment, threats, spam, deceptive fundraising or undisclosed resource use. Review contributions under CONTRIBUTING.md; do not execute external pull requests on production nodes. Report vulnerabilities through the repository's private vulnerability reporting mechanism when enabled. Maintainers may remove unsafe or abusive content and restrict participation. Public source access does not confer access to any operational network.

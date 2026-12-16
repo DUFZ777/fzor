@@ -1,0 +1,64 @@
+# FZOR — Open Reasoning
+
+Experimental release: **0.5.0-rc1-doc1** (runtime 0.5.0-rc1).
+
+**Open Reasoning · Individual Memory. Collective Power.**
+
+FZOR is an experimental open-source personal-memory and shared-compute platform. Each owner keeps private memory and provider credentials locally. Explicitly public, bounded numerical work can be split into independently verified fragments on a small network of trusted nodes. The project was previously named LiCore RS / OROS. FZOR is a brand name, not a new operating-system kernel or a proven new reasoning algorithm.
+
+[Русский: цели проекта](docs/MISSION_RU.md)
+
+## Why FZOR exists
+
+Founded by **DU**. Read the [manifesto](MANIFESTO.md). Our mission is to make useful computation and AI-assisted research accessible and cheaper where measurement supports it, through free software, voluntary compute sharing, individual memory, and verifiable reuse. No hidden mining, no compulsory resource donation. Lower total cost is a research objective, not a demonstrated result. Electricity and infrastructure are not free.
+
+We welcome contributors, researchers and testers: see [CONTRIBUTING.md](CONTRIBUTING.md). The public source repository is open for reviewed pull requests; the compute network itself is still a private pilot. [Roadmap](docs/ROADMAP.md) covers future contribution accounting and a possible blockchain/token research layer — **no token or cryptocurrency is currently issued, promised or sold**. [Support and funding](SUPPORT.md) explains how voluntary donations may support development; the maintainer-designated [Bitcoin mainnet address](SUPPORT.md#bitcoin-btc) is available for voluntary donations.
+
+## What's available
+- Ubuntu 24.04 coordinator and workers; durable SQLite queue, signed leases, fencing, exact verification, cache and local-first adaptive routing.
+- Authenticated aggregate network statistics for each enrolled requester or worker. Local browser dashboard (loopback only) and JSON CLI. Capacity is a worker-reported CPU quota, not an independently measured benchmark or FLOPS. Accounts are credentials, not unique humans.
+- Experimental Windows 10/11 x64 worker and personal CLI. Windows 11 local execution and Job Object limits passed a reported operator smoke test; Windows 10 and mixed-OS WAN acceptance are not yet tested. Full native resource and failure validation remains a gate. No autostart, no public enrollment, no GPU compute.
+- Existing RC3 keys, signed grants, cache addresses, service names, config paths and `licore-public-int-v1` wire contract remain compatible. 0.5 adds telemetry/contribution tables and event indexes on startup. RC3 workers can still execute; their capacity is unknown until updated. Existing RC3/RC4 benchmark routing profiles must be recalibrated for 0.5.
+
+- New 0.5 modules: owner-approved typed local compute plans, signed contribution receipts for fresh exact cache addresses, bounded request-read deadlines, and an isolated toy transformer lab with signed Safetensors shards and replica fallback. See [architecture](docs/ARCHITECTURE_05_RU.md), [manifesto](MANIFESTO.md) and [economics](docs/ECONOMICS_RU.md). The neural lab is not a WAN LLM and never runs in coordinator/worker services.
+
+## Quick checks (Ubuntu)
+```
+python3 -B verify_release.py
+python3 -B -m unittest discover -s tests -v
+python3 -B pilot_demo.py
+python3 local_compute.py prime-count-v1 '{"limit":1000000,"chunk":100000}'
+```
+Requires Python 3.12+ and `cryptography` from Ubuntu; OpenSSL for HTTPS demo. Local demo uses five separate processes on one machine; the older RC3 five-VPS results are operator-reported, see `docs/FIELD_REPORT_RC3_EN.md`. No measured speedup yet. See the [0.5 RC1 operator acceptance summary](docs/FIELD_REPORT_05_EN.md) for what was and was not tested.
+
+## Use
+- Fresh Ubuntu pilot: `docs/PILOT_RU.md`.
+- Existing RC3 or RC4 Final installation: `docs/UPGRADE_05_RU.md`; do not rerun installer or configure scripts.
+- First local Windows PC and optional separate VPS: `docs/FIRST_PC_RU.md`.
+- Windows: `docs/WINDOWS_RU.md` (source distribution, not signed EXE/MSI).
+- Network view and interpretation: `docs/NETWORK_RU.md`.
+- Publication: `docs/GITHUB_RU.md`, `SECURITY.md`.
+
+After 0.5 update and trusted enrollment, on a machine with a requester configuration:
+```
+python3 network_view.py --config /path/to/requester.json
+python3 network_view.py --config /path/to/requester.json --browser
+```
+On a headless server use JSON, or use the loopback dashboard on your own Windows PC. Credentials never enter the browser. Do not tunnel/share the dashboard URL with third parties.
+
+## Limits
+Closed pilot only: five active requester credentials, five active workers, up to five trusted private IPv4 addresses. No public registration, Internet-facing coordinator, third-party API pooling, GPU jobs, arbitrary model-generated code, HA, or open P2P. The single coordinator fully recomputes cold fragments. No claim of faster computation, scientific novelty or production security. Source publication does not open the network. The optional aggregate Linux CPU cap is separate from the worker cap. Windows isolation is weaker (same OS account if used that way); do not store live API keys on a shared test PC. See SECURITY.md.
+
+Apache-2.0. Confirm contributor/author rights and naming before public release. See [SUPPORT.md](SUPPORT.md) for voluntary support. Donations do not confer an entitlement to future rewards.
+
+---
+
+**P.S. from DU**
+
+When humanity gazed into the abyss, the abyss gazed back.
+
+That is no reason to turn away from the unknown. It is a reason to understand it, to take responsibility for what we create, and to keep advancing. We will develop technology and expand the possibilities of human and collective intelligence.
+
+Forward. Forward. Forward.
+
+— DU

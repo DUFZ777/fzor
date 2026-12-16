@@ -1,0 +1,89 @@
+{
+  "version": "0.5.0-rc1",
+  "test": "five distinct worker processes via localhost HTTPS; worker 1 killed after claim",
+  "lease_seconds_test": 5,
+  "production_lease_seconds": 45,
+  "cold_two_campaigns_wall_ms_including_setup": 12560.413,
+  "lost_fragment": "a7c118ea1102f5bfc33b7aef2da857a7:0",
+  "recovered": {
+    "seconds_after_kill": 5.248,
+    "worker": "w5",
+    "generation": 3
+  },
+  "checks": [
+    {
+      "op": "variance-int-v1",
+      "result": {
+        "n": 16000,
+        "mean": {
+          "numerator": "8000000000000197429",
+          "denominator": "8000",
+          "approx": "1000000000000024.6"
+        },
+        "population_variance": {
+          "numerator": "13460581959",
+          "denominator": "64000000",
+          "approx": "210.32159310937499"
+        },
+        "sample_variance": {
+          "numerator": "4486860653",
+          "denominator": "21332000",
+          "approx": "210.33473903056441"
+        }
+      },
+      "shards": 16,
+      "local_ms": 7.363,
+      "match": true
+    },
+    {
+      "op": "monte-carlo-pi-v1",
+      "result": {
+        "n": 16000,
+        "hits": 12625,
+        "pi_estimate": {
+          "numerator": "101",
+          "denominator": "32",
+          "approx": "3.15625"
+        }
+      },
+      "shards": 16,
+      "local_ms": 14.611,
+      "match": true
+    }
+  ],
+  "warm_cache_shards": 16,
+  "warm_create_status_ms": 18.521,
+  "workers": [
+    {
+      "id": "w1",
+      "completed": 0,
+      "failed": 1,
+      "bad": 0
+    },
+    {
+      "id": "w2",
+      "completed": 8,
+      "failed": 0,
+      "bad": 0
+    },
+    {
+      "id": "w3",
+      "completed": 8,
+      "failed": 0,
+      "bad": 0
+    },
+    {
+      "id": "w4",
+      "completed": 8,
+      "failed": 0,
+      "bad": 0
+    },
+    {
+      "id": "w5",
+      "completed": 8,
+      "failed": 0,
+      "bad": 0
+    }
+  ],
+  "limitations": "No WAN, no cgroup CPU limit, full exact recompute, no live API, no speedup claim."
+}
