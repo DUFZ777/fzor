@@ -1,0 +1,10 @@
+# FZOR roadmap — DU
+
+Open Reasoning. Individual Memory. Collective Power. See MANIFESTO.md, MISSION_RU.md and ARCHITECTURE_05_RU.md. Milestones, not dates or promises.
+
+- 0.5 RC1: closed verified numerical fabric, private memory, optional Windows client, signed aggregate stats, bounded typed local compute plan, signed contribution receipts, isolated tiny neural lab with replica recovery. Still 5 trusted workers, no WAN LLM, public enrollment, GPU execution, tokens or monetary accounting.
+- Next: profile real task cost, batch leases, adaptive chunk sizing, cheaper operation-specific verification without removing correctness guarantees, multi-core bounded slots; verify Windows 10/11 on supported patched installations. Study local model serving, isolated GPU pilot, then secure two-host sharded inference with matching numeric results and failover. Never expose raw experimental RPC. Start with small model; distinguish serving and training.
+- Scale: admission, rate limits, privacy, independent security audit, verified throughput and health, replicas/KV recovery, federation and HA. Measure GPU pools and data-center links; test public enrollment only after security acceptance. Local models and optional managed inference must respect model licenses.
+- Research: open training data rights, reproducible small models, distributed low-communication training, checkpoint/evaluation/poisoning tests; 50B and potentially 3T (possibly MoE) are long-term capacity and quality research goals, not shipped models. See scale estimates in ARCHITECTURE_05_RU.md.
+- Contribution ledger: exact unique receipts are implemented; validate actual useful contribution and independent identities before any reward. Explore non-transferable credits, optional fair-market settlement, smart contracts or blockchain only after technical, economic and legal assessment. No token, mining, sale, conversion, guaranteed reward or entitlement.
+- Source stays free. Optional paid hosting, support, enterprise deployment and sponsored research can fund the project. Donations only via verified details. See ECONOMICS_RU.md and FUNDING.md.
