@@ -45,4 +45,30 @@ def main():
     if a.pid!='self' and (not a.pid.isdecimal() or int(a.pid)<=0): p.error('invalid PID')
     try: print(json.dumps(verify_cap(a.expected,a.pid)))
     except (OSError,ValueError) as e: p.exit(1,'CPU quota verification failed: '+str(e)+'\n')
+
+# Explicit multicore opt-in. The legacy one-core guard remains unchanged.
+def worker_limits(cpu_percent,slots,memory_mib):
+    for value,lo,hi in ((cpu_percent,1,1600),(slots,1,16),(memory_mib,128,65536)):
+        if type(value) is not int or not lo<=value<=hi: raise ValueError('worker resource settings outside bounds')
+    if cpu_percent>100*slots or slots>(cpu_percent+99)//100:
+        raise ValueError('slots must equal the CPU ceiling rounded up to logical CPUs')
+    return cpu_percent,slots,memory_mib
+
+def verify_worker_cap(cpu_percent,slots,memory_mib,pid='self'):
+    cpu_percent,slots,memory_mib=worker_limits(cpu_percent,slots,memory_mib)
+    path=cgroup_dir(pid)
+    parts=(path/'cpu.max').read_text().split()
+    if len(parts)!=2 or not all(p.isascii() and p.isdecimal() for p in parts): raise ValueError('CPU cgroup is unlimited or missing')
+    q,p=map(int,parts)
+    if min(q,p)<=0: raise ValueError('invalid cgroup CPU limit')
+    actual=Fraction(q*100,p)
+    if actual>cpu_percent: raise ValueError('CPU exceeds explicit consent')
+    mem=(path/'memory.max').read_text().strip()
+    if not mem.isascii() or not mem.isdecimal() or not 0<int(mem)<=memory_mib*1024**2: raise ValueError('memory cgroup exceeds consent or unlimited')
+    # Affinity prevents reporting impossible capacity, even inside a VM.
+    import os
+    logical=len(os.sched_getaffinity(0 if pid=='self' else int(pid)))
+    if slots>logical: raise ValueError('more slots than available logical CPUs')
+    return {'logical_cpus':logical,'cpu_millicores':max(1,int(min(actual,logical*100)*10)),'slots':slots,'memory_mib':int(mem)//1024**2}
+
 if __name__=='__main__': main()

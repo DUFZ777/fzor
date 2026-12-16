@@ -36,3 +36,6 @@ FZOR-Pilot/
 *.pth
 *.bin
 *.gguf
+
+worker-settings.json
+.settings-*

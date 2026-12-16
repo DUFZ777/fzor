@@ -10,13 +10,14 @@ def fetch(client):
     if data['domain']!='fzor-network-stats-v1' or abs(time.time()-data['at'])>120: raise ValueError('stale or invalid network snapshot')
     return data
 
-LABELS=[('requester_credentials','Зарегистрированные учётные записи'),('requesters_recent','Заказчики активны за 35 с'),('workers_registered','Зарегистрированные исполнители'),('workers_online','Исполнители онлайн'),('workers_busy','Занятые исполнители'),('workers_capacity_unknown','Онлайн без данных мощности'),('reported_logical_cpus','Логические CPU узлов с телеметрией'),('reported_cpu_millicores','Выделено CPU (экв. логических ядер)'),('ready_fragments','Фрагменты в очереди'),('leased_fragments','Фрагменты в аренде'),('verifying_fragments','Проверяются'),('verified_worker_fragments','Подтверждённые вычисления'),('verified_fragments_last_60s','Подтверждено за последние 60 с'),('failed_attempts','Неудачные попытки'),('cache_hits','Переиспользованные фрагменты'),('cache_entries','Уникальные записи кэша')]
+LABELS=[('requester_credentials','Зарегистрированные учётные записи'),('requesters_recent','Заказчики активны за 35 с'),('workers_registered','Зарегистрированные исполнители'),('workers_online','Исполнители онлайн'),('workers_busy','Занятые исполнители'),('workers_capacity_unknown','Онлайн без данных мощности'),('online_slots_authorized','Разрешённые онлайн слоты'),('reported_active_slots','Заявленные настроенные слоты'),('live_leases','Активные аренды'),('reported_memory_mib','Заявленный лимит RAM, МиБ'),('workers_memory_reported','Узлы с данными RAM'),('reported_logical_cpus','Логические CPU узлов с телеметрией'),('reported_cpu_millicores','Выделено CPU (экв. логических ядер)'),('ready_fragments','Фрагменты в очереди'),('leased_fragments','Фрагменты в аренде'),('verifying_fragments','Проверяются'),('verified_worker_fragments','Подтверждённые вычисления'),('verified_fragments_last_60s','Подтверждено за последние 60 с'),('failed_attempts','Неудачные попытки'),('cache_hits','Переиспользованные фрагменты'),('cache_entries','Уникальные записи кэша')]
 
 def page(data,local_lab=False):
     if data is None: body='<p>Нет подтверждённых данных. Проверьте подключение и регистрацию. Не означает ноль участников.</p>'
     else:
         rows=[]
         for k,label in LABELS:
+            if k not in data: continue
             v=data[k]; v=f'{v/1000:.3f}' if k=='reported_cpu_millicores' else str(v)
             rows.append(f'<section><small>{html.escape(label)}</small><b>{html.escape(v)}</b></section>')
         share=(100*data['reported_cpu_millicores']/1000/data['reported_logical_cpus'] if data['reported_logical_cpus'] else None)

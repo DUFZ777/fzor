@@ -1,3 +1,9 @@
+# FZOR 0.6.0 RC1 — experimental multicore/control preview
+
+Founder: DU. Adds bounded multiprocessing (up to 16 explicitly consented and administrator-authorized slots per worker), independently enforced CPU/memory settings, loopback-only browser control, aggregate signed CPU/RAM/slot/work statistics, and a separate one-host lab plus a persistent loopback-only first-node installer. Exact result verification is unchanged. Existing closed-pilot numerical wire contract remains compatible; legacy coordinators permit only one lease and may not recognize modern telemetry. Local test runner cannot verify real systemd cgroups or native Windows Job Objects; see TEST_RESULTS.txt and docs/MULTICORE_RU.md for scope. No production, WAN speedup, open registration, GPU, cryptocurrency, distributed large LLM, unattended updates or fault-free service claims. Source-only research preview under Apache-2.0. Voluntary support: SUPPORT.md.
+
+## Historical 0.5 notes
+
 # FZOR 0.5.0 RC1 doc2 — experimental research pre-release
 
 CI syntax and documentation/package revision; runtime 0.5.0-rc1 is unchanged.
