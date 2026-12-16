@@ -5,7 +5,7 @@
 1. Скопируйте исходный ZIP на каждую из пяти машин в `/root`. Сверьте хеш с полученным отдельно. Из нового каталога:
 ```bash
 cd /root
-unzip -n FZOR_0.5.0_RC1_doc1_Source.zip -d FZOR_0.5.0_RC1
+unzip -n FZOR_0.5.0_RC1_doc2_Source.zip -d FZOR_0.5.0_RC1
 cd FZOR_0.5.0_RC1/fzor
 sha256sum -c SHA256SUMS
 bash upgrade.sh --check

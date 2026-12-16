@@ -5,7 +5,7 @@
 ## Чистый репозиторий
 Извлечь архив в новый каталог, не в `/opt` или `/var/lib`:
 ```bash
-unzip FZOR_0.5.0_RC1_doc1_Source.zip -d FZOR_Public
+unzip FZOR_0.5.0_RC1_doc2_Source.zip -d FZOR_Public
 cd FZOR_Public/fzor
 python3 -B verify_release.py
 python3 -B -m unittest discover -s tests -v
@@ -30,9 +30,9 @@ gh run list --limit 5
 ```
 Заменить OWNER на подтверждённый login организации; проверить .git/config и commit metadata. Если имя занято, согласовать новое; не перезаписывать репозиторий и не force-push. Проверить CI Ubuntu и Windows portable tests. Не использовать ключи API в CI. На Windows проверить нативные CPU/RAM ограничения отдельно по WINDOWS_RU.md. После успешных проверок и разрешения владельца:
 ```bash
-git tag -a v0.5.0-rc1-doc1 -m 'Experimental closed pilot'
-git push origin v0.5.0-rc1-doc1
-gh release create v0.5.0-rc1-doc1 /PATH/FZOR_0.5.0_RC1_doc1_Source.zip /PATH/FZOR_0.5.0_RC1_doc1_Windows.zip /PATH/FZOR_0.5.0_RC1_doc1_SHA256SUMS.txt --draft --prerelease --verify-tag --title 'FZOR 0.5.0 RC1 doc1' --notes-file docs/RELEASE_NOTES_EN.md
+git tag -a v0.5.0-rc1-doc2 -m 'Experimental closed pilot'
+git push origin v0.5.0-rc1-doc2
+gh release create v0.5.0-rc1-doc2 /PATH/FZOR_0.5.0_RC1_doc2_Source.zip /PATH/FZOR_0.5.0_RC1_doc2_Windows.zip /PATH/FZOR_0.5.0_RC1_doc2_SHA256SUMS.txt --draft --prerelease --verify-tag --title 'FZOR 0.5.0 RC1 doc2' --notes-file docs/RELEASE_NOTES_EN.md
 ```
 Подставьте реальные пути к неизменённым архивам. Сверить SHA-256 исходных архивов; не упаковывать локальные `.venv`/`.git`. Приватный репозиторий после проверки открыть через Settings → General → Danger Zone, только с явным согласованием прав и названия. Не обещать прирост скорости, промышленную безопасность или научную новизну. Bitcoin mainnet: [SUPPORT.md](../SUPPORT.md). GitHub Sponsors добавляется после настройки и одобрения действующего аккаунта. Ссылка на руководство: https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github
 

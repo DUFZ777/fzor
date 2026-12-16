@@ -3,10 +3,10 @@
 ## A. Сегодня: один реальный локальный узел, без VPS и ключей API
 
 1. Установите актуальный исправленный **Python 3.14 x64** из https://www.python.org/downloads/windows/ с `py` launcher. Не скачивайте неизвестные EXE. На Windows 10 используйте актуальные доступные обновления безопасности/поддерживаемую конфигурацию; неподдерживаемую ОС не включать в общую сеть.
-2. Скачайте `FZOR_0.5.0_RC1_doc1_Windows.zip` в Downloads. Сверьте SHA-256 с отдельным файлом SHA256SUMS для релиза. Распакуйте в новый каталог. Пример PowerShell (обычный пользователь):
+2. Скачайте `FZOR_0.5.0_RC1_doc2_Windows.zip` в Downloads. Сверьте SHA-256 с отдельным файлом SHA256SUMS для релиза. Распакуйте в новый каталог. Пример PowerShell (обычный пользователь):
 
 ```powershell
-$zip = Join-Path $HOME 'Downloads\FZOR_0.5.0_RC1_doc1_Windows.zip'
+$zip = Join-Path $HOME 'Downloads\FZOR_0.5.0_RC1_doc2_Windows.zip'
 Get-FileHash $zip -Algorithm SHA256
 # После сверки с независимо полученным хешем:
 $dest = Join-Path $HOME 'FZOR_05_RC1'
@@ -38,7 +38,7 @@ powershell.exe -NoProfile -File .\start-local.ps1
 
 ```bash
 cd /root
-unzip -n FZOR_0.5.0_RC1_doc1_Source.zip -d FZOR_05_RC1
+unzip -n FZOR_0.5.0_RC1_doc2_Source.zip -d FZOR_05_RC1
 cd /root/FZOR_05_RC1/fzor
 sha256sum -c SHA256SUMS
 bash install.sh

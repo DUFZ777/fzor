@@ -11,7 +11,7 @@ S1: координатор + собственный requester + собствен
 
 ```bash
 cd /root
-unzip -n FZOR_0.5.0_RC1_doc1_Source.zip -d FZOR_0.5.0_RC1
+unzip -n FZOR_0.5.0_RC1_doc2_Source.zip -d FZOR_0.5.0_RC1
 cd /root/FZOR_0.5.0_RC1/fzor
 sha256sum -c SHA256SUMS
 bash install.sh
