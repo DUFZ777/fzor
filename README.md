@@ -1,5 +1,11 @@
 # FZOR — Open Reasoning
 
+**Network 0.7.0-alpha.2** · [Download the pilot](https://github.com/DUFZ777/fzor/releases/tag/v0.7.0-alpha.2) · [Source and validation](network/README.md) · [Инструкция для Ubuntu и Windows](network/START_RU.md).
+
+One trusted Windows PC can be authorized through a dedicated WireGuard tunnel and a mutually authenticated TLS gateway. The coordinator stays on loopback. The operator reported successful staging on Ubuntu with the gateway stopped and no remote peer. A real Windows-to-server run remains pending. The source is public and the pilot is invite-only.
+
+For an existing Alpha 2 installation, start with the pre-approval check. For a new host use the [Fix1 core](https://github.com/DUFZ777/fzor/releases/tag/v0.6.0-rc1-fix1) first. The gateway is an optional add-on with its own ZIP.
+
 **0.6.0-rc1-fix1** · Linux installer maintenance release. Runtime and Windows client remain 0.6.0-rc1. [Original RC1 research archive on Zenodo](https://doi.org/10.5281/zenodo.25275360).
 
 One operator-reported Ubuntu host completed 10 verified fragments with six slots. Windows 0.6 and multi-host acceptance remain pending. The compute pilot is closed.

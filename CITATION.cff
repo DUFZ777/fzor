@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite FZOR and specify the release used in your experiments."
 type: software
+version: "0.7.0-alpha.2"
 title: "FZOR — Open Reasoning: Verifiable Volunteer Computing for Bounded Numerical Tasks"
 authors:
   - name: "DU"
