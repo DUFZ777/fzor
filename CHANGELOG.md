@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0-alpha.2 — optional private worker gateway
+- Pair one trusted computer using a dedicated WireGuard profile, mutual TLS 1.3 and signed worker requests.
+- Check routing conflicts before staging. Limit request sizes, bound responses and restrict access to worker routes.
+- Provide separate checks for pre-approval state, recent VPN handshakes and confirmed work by both machines.
+- Build the standalone ZIP from a fixed list of repository files. Test fixtures use synthetic routes.
+- Preserve the 0.6.0-rc1 runtime and existing server data. Windows WAN acceptance remains pending.
+
 ## 0.6.0-rc1-fix1 — Ubuntu installer maintenance
 - Create compute.db exclusively with mode 0600 before coordinator initialization. Check its mode and owner.
 - Add an in-place permission repair for existing isolated RC1 hosts. Avoid a transient assertion traceback while awaiting the worker.
