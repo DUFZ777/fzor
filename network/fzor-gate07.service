@@ -1,0 +1,32 @@
+[Unit]
+Description=FZOR 0.7 alpha private worker gateway
+After=network-online.target fzor06-coordinator.service
+Wants=network-online.target
+[Service]
+User=fzor-gate07
+Group=fzor-gate07
+WorkingDirectory=/opt/fzor-gate07
+ExecStart=/opt/fzor-gate07/venv/bin/python -B /opt/fzor-gate07/gateway.py /etc/fzor-gate07
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET
+InaccessiblePaths=/var/lib/fzor06-coordinator /var/lib/fzor06-worker /var/lib/fzor06-requester
+IPAddressDeny=any
+IPAddressAllow=127.0.0.1/32
+CPUQuota=50%
+MemoryMax=256M
+TasksMax=24
+LimitNOFILE=128
+[Install]
+WantedBy=multi-user.target
