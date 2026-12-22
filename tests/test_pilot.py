@@ -1,6 +1,6 @@
 import contextlib, itertools, json, os, shutil, sqlite3, tempfile, threading, time, unittest, http.client
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from fractions import Fraction
 from protocol import *
 from coordinator import Coordinator, Conflict, Busy
@@ -52,6 +52,33 @@ class NetworkTests(unittest.TestCase):
         cid=self.create(); self.drain(); s=self.status(cid); self.assertEqual(s['state'],'done'); self.assertEqual(verify(self.net.public,s['manifest'])['result']['prime_count'],550); sig=s['manifest']; self.assertEqual(self.status(cid)['manifest'],sig); cid2=self.create(); self.assertEqual(self.status(cid2)['cached'],4); self.assertEqual(self.status(cid2)['state'],'done')
     def test_timeout_retry(self):
         cid=self.create(); g=self.claim()['data']; self.t+=3; self.net.reap(); h=self.claim('w2')['data']; self.assertEqual(h['job'],g['job']); self.assertGreater(h['generation'],g['generation']); self.assertRaises(Conflict,self.submit,g); self.submit(h,'w2'); self.drain('w2'); self.assertEqual(self.status(cid)['state'],'done')
+    def test_demo_observes_recovery_during_status_request(self):
+        from pilot_demo import _poll_demo
+
+        # One campaign is already complete. The last outstanding fragment
+        # of the other is reassigned, then committed during its status call.
+        finished = self.create('b', params={'limit': 500, 'chunk': 1000})
+        self.drain('w3')
+        current = self.create(params={'limit': 1000, 'chunk': 1000})
+        lost = self.claim('w1')['data']
+        self.t += 3
+        self.net.reap()
+        replacement = self.claim('w2')['data']
+        self.assertEqual(replacement['job'], lost['job'])
+
+        def finish_and_report(path, body):
+            self.assertEqual(path, '/v1/status')
+            self.submit(replacement, 'w2')
+            return self.net.status('a', body)
+
+        first, second = Mock(spec=Client), Mock(spec=Client)
+        first.call.side_effect = finish_and_report
+        second.call.return_value = self.net.status('b', {'id': finished})
+        statuses, job = _poll_demo(self.net, ((first, current), (second, finished)), lost['job'])
+        self.assertEqual([s['state'] for s in statuses], ['done', 'done'])
+        self.assertEqual((job['state'], job['worker']), ('committed', 'w2'))
+        self.assertGreater(job['generation'], lost['generation'])
+
     def test_heartbeat_no_extension(self):
         self.create(); g=self.claim()['data']; self.t+=2; self.net.heartbeat('w1',{'contract':CONTRACT}); self.t+=1; self.net.reap(); self.assertEqual(self.claim('w2')['data']['job'],g['job'])
     def test_bad_result_quarantine(self):
