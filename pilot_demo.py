@@ -7,6 +7,20 @@ from transport import Client,make_server
 from client import identity
 ROOT=Path(__file__).resolve().parent
 
+def _poll_demo(coordinator, campaigns, lost):
+    # The final commit can happen during a status request. A 'done' campaign
+    # must be checked against a job snapshot taken after that response.
+    statuses = tuple(
+        client.call('/v1/status', {'id': campaign})['campaigns'][0]
+        for client, campaign in campaigns
+    )
+    with coordinator.read() as db:
+        job = db.execute(
+            'SELECT state, worker, generation FROM jobs WHERE id = ?', (lost,)
+        ).fetchone()
+    return statuses, job
+
+
 def run():
     with tempfile.TemporaryDirectory() as d:
         d=Path(d); cert=d/'tls.crt'; key=d/'tls.key'
@@ -25,16 +39,26 @@ def run():
             line=p.stdout.readline(); assert line,'first worker did not acquire'; g=loads(line); p.kill(); p.wait(5); p.stdout.close(); lost=g['job']; killed=time.monotonic()
             for i in range(2,6):
                 p=subprocess.Popen([sys.executable,str(ROOT/'worker.py'),'--config',str(d/f'w{i}.json')],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); procs.append(p)
-            recovered=None; out1=out2=None; until=time.monotonic()+70
-            while time.monotonic()<until:
+            recovered = None
+            campaigns = ((c1, a), (c2, b))
+            until = time.monotonic() + 70
+            while time.monotonic() < until:
                 n.reap()
-                with n.read() as db:
-                    j=db.execute('SELECT state,worker,generation FROM jobs WHERE id=?',(lost,)).fetchone()
-                    if recovered is None and j['state']=='committed': recovered={'seconds_after_kill':round(time.monotonic()-killed,3),'worker':j['worker'],'generation':j['generation']}
-                out1=c1.call('/v1/status',{'id':a})['campaigns'][0]; out2=c2.call('/v1/status',{'id':b})['campaigns'][0]
-                if out1['state']==out2['state']=='done': break
+                (out1, out2), job = _poll_demo(n, campaigns, lost)
+                if recovered is None and job['state'] == 'committed':
+                    recovered = {
+                        'seconds_after_kill': round(time.monotonic() - killed, 3),
+                        'worker': job['worker'],
+                        'generation': job['generation'],
+                    }
+                if out1['state'] == out2['state'] == 'done':
+                    break
                 time.sleep(.25)
-            assert out1['state']==out2['state']=='done' and recovered and recovered['worker']!='w1'
+            else:
+                raise TimeoutError('Demo campaigns did not finish within 70 seconds')
+            if (not recovered or recovered['worker'] not in {'w2', 'w3', 'w4', 'w5'}
+                    or recovered['generation'] <= g['generation']):
+                raise AssertionError('Lost fragment was not committed by a replacement worker')
             wall=time.monotonic()-start; checks=[]
             for op,p,s in [(OPS[1],params1,out1),(OPS[2],params2,out2)]:
                 local_start=time.monotonic(); ref=reduce(op,[compute(op,x) for x in split(op,p)]); local_ms=(time.monotonic()-local_start)*1000

@@ -1,6 +1,12 @@
 # Security policy — closed pilot only
 
-## Trust model
+## Network 0.7.0-alpha.2 and the isolated 0.6 core
+
+The current [pairing guide](network/START_RU.md) covers one trusted Windows worker. The coordinator stays on loopback. Only the dedicated WireGuard interface carries remote worker traffic to the gateway over mutual TLS 1.3. The operator checks the peer, verifies the device fingerprint and approves it manually. Keep the gateway stopped until the pre-approval checks pass. After a reboot, verify the interface and firewall rules again. Revoking a worker credential and removing VPN access are separate operations.
+
+The sections below document the evolution of the pilot. The original five-host configuration and its single-lease limit apply to earlier versions. See [0.6 resource limits](docs/MULTICORE_RU.md) for the multicore worker.
+
+## Original five-host trust model
 Five manually registered owner-controlled servers on an existing private network. The coordinator and its OS administrators are trusted; workers can fail or provide an incorrect result. HTTPS uses a pilot CA copied by trusted means, plus application Ed25519 signatures. Confirm the CA fingerprint and coordinator public key out-of-band. No anonymous or public enrollment. No public bind; a private network is not automatically a firewall. Do not NAT the port to the Internet. RC2 adds a five-address application allowlist before TLS, NTP preflight and mandatory operator firewall review marker; firewall rules are not automatically installed or verified.
 
 Workers only accept locally installed allowlisted numeric operations. Never add shell, eval, deserialization of executable objects, arbitrary URLs or downloaded code to the operation interface. `multiprocessing.Pipe` transfers the result only from the locally spawned trusted compute function, not from a network peer. No private prompts, RAG, keys, or third-party API calls in the network. The requester must explicitly confirm that the bounded numeric parameters are public. A person could deliberately encode secrets as numbers; this is not a DLP product.
