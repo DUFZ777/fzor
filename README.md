@@ -31,9 +31,10 @@ python3 -B local_compute.py prime-count-v1 '{"limit":1000000,"chunk":100000}'
 
 The result should contain `"prime_count": 78498`. The integrity check rejects unlisted files, including `.git` and `__pycache__`. Use an extracted archive for that check. The `-B` flag prevents Python from adding bytecode files.
 
-To run the core tests and the five-process demo on the same host, install OpenSSL and run the following commands. The [Network suite](network/README.md#test-without-installing-services) runs separately.
+For the core tests and the five-process demo, extract the [current main branch](https://github.com/DUFZ777/fzor/archive/refs/heads/main.zip) into a separate clean directory. It includes a fix for a timing issue in the demo's recovery check. The Alpha 2 tag predates this fix. Install OpenSSL and run the following commands in the new directory. The [Network suite](network/README.md#test-without-installing-services) runs separately.
 
 ```bash
+python3 -B verify_release.py
 python3 -B -m unittest discover -s tests -v
 python3 -B test_db_mode.py
 python3 -B pilot_demo.py
