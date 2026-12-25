@@ -2,13 +2,14 @@
 
 [Релиз на GitHub](https://github.com/DUFZ777/fzor/releases/tag/v0.7.0-alpha.2) · [Архив версии на Zenodo](https://doi.org/10.5281/zenodo.25501109) · [Подключение компьютера](../network/START_RU.md)
 
-Код открыт. В пилотную сеть можно подключить один доверенный компьютер Windows после проверки и одобрения оператором. Участие в разработке доступно всем через [pull request](../CONTRIBUTING.md).
+Код открыт. [Оставить заявку на тест Ubuntu](https://github.com/DUFZ777/fzor/issues/new?template=ubuntu-pilot.yml) может любой пользователь GitHub. Заявка публична. Не указывайте контакты, ключи или адреса. Оператор отдельно проверяет и подключает одно доверенное внешнее устройство. Для Ubuntu есть [описание системы и экспериментальная инструкция](UBUNTU_RU.md). Участие в разработке доступно всем через [pull request](../CONTRIBUTING.md).
 
 ## Какой файл скачать
 
 | Задача | Что понадобится |
 | --- | --- |
 | Запустить первый узел на новом сервере Ubuntu 24.04 | [Ядро 0.6.0-rc1-fix1](https://github.com/DUFZ777/fzor/releases/tag/v0.6.0-rc1-fix1) и [инструкция для сервера](SINGLE_SERVER_06_RU.md) |
+| Подключить вторую Ubuntu 24.04 для проверки CPU | [Порядок допуска и проверки двух узлов](UBUNTU_RU.md#второй-узел). Используйте отдельный пакет Network из релиза |
 | Подключить Windows к работающему ядру | [FZOR_0.7.0_alpha2_Network.zip](https://github.com/DUFZ777/fzor/releases/download/v0.7.0-alpha.2/FZOR_0.7.0_alpha2_Network.zip) и [контрольная сумма](https://github.com/DUFZ777/fzor/releases/download/v0.7.0-alpha.2/FZOR_0.7.0_alpha2_Network_SHA256SUMS.txt) |
 | Проверить уже установленный шлюз Alpha 2 до регистрации ПК | Раздел 3 [инструкции](../network/START_RU.md). Повторная установка не требуется |
 | Воспроизвести сборку | [Исходники тега v0.7.0-alpha.2](https://github.com/DUFZ777/fzor/archive/refs/tags/v0.7.0-alpha.2.zip) и [описание сборки](../network/README.md) |
