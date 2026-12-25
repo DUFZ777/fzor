@@ -2,17 +2,25 @@
 
 **Individual Memory. Collective Power.**
 
-FZOR lets volunteers share a limited amount of CPU time for public numerical tasks. A coordinator divides a task into fragments, checks each result by recomputing it and signs receipts for accepted work. Personal notes and provider credentials stay on the owner's machine.
+FZOR tests whether volunteers can pool spare computing time to make research less expensive while keeping personal memory and keys on their own machines.
 
-**Network 0.7.0-alpha.2** · [GitHub release](https://github.com/DUFZ777/fzor/releases/tag/v0.7.0-alpha.2) · [Zenodo DOI 10.5281/zenodo.25501109](https://doi.org/10.5281/zenodo.25501109) · [Инструкция для Ubuntu и Windows](network/START_RU.md) · [Миссия проекта](docs/MISSION_RU.md)
+Try a concrete example. A requester asks how many primes are at most one million. The coordinator splits the range into fragments. Workers request fragments within limits set by their owners. A worker that goes offline can be replaced when its lease expires. The coordinator recomputes each fresh result, caches verified work and returns **78,498**. A repeat can reuse the cache. Full verification costs CPU time, so sharing does not guarantee savings.
 
-The code is public. The pilot is invitation-only. This preview supports one manually approved remote Windows worker per gateway. End-to-end testing on a physical Windows PC and an external firewall check are still pending.
+**Network 0.7.0-alpha.2** · [GitHub release](https://github.com/DUFZ777/fzor/releases/tag/v0.7.0-alpha.2) · [Zenodo DOI 10.5281/zenodo.25501109](https://doi.org/10.5281/zenodo.25501109) · [Как устроена сеть и как участвовать с Ubuntu](docs/UBUNTU_RU.md) · [Миссия проекта](docs/MISSION_RU.md)
+
+**[Volunteer for an Ubuntu test · Подать заявку](https://github.com/DUFZ777/fzor/issues/new?template=ubuntu-pilot.yml)** · [View public requests](https://github.com/DUFZ777/fzor/issues?q=is%3Aissue%20is%3Aopen%20in%3Atitle%20%22Ubuntu%20pilot%22)
+
+Anyone can run a local experiment or submit a public expression of interest. Your GitHub name and answers are visible. Keep server details, keys and contact information out of issues. Each self-hosted coordinator runs its own network. Installing FZOR does not connect you to the founder's node.
+
+The Alpha 2 gateway accepts **one external worker** over a dedicated WireGuard tunnel after manual device approval. There is no join code or automatic admission. External workers contribute CPU time and can read aggregate statistics and their receipts. They cannot submit tasks through the gateway. Physical two-host acceptance and external firewall validation are pending.
 
 ## Start here
 
 | Your goal | What to use |
 | --- | --- |
 | Try a calculation on one machine | Run the [local example](#local-example) below. No account, VPN or API key is required. |
+| Check an existing Ubuntu server or volunteer a second Ubuntu host | Use the [Ubuntu guide](docs/UBUNTU_RU.md). Check the existing services first. The additional Linux worker procedure is experimental. |
+| Try a different processor | Run the [local device lab](docs/UBUNTU_RU.md#opencl) with an explicitly chosen OpenCL device. The live pilot uses CPU only. |
 | Set up a new Ubuntu 24.04 host | Install the [0.6.0-rc1-fix1 core](https://github.com/DUFZ777/fzor/releases/tag/v0.6.0-rc1-fix1) using the [server guide](docs/SINGLE_SERVER_06_RU.md). The coordinator listens on loopback and reports `0.6.0-rc1`. |
 | Connect a trusted Windows 10 or 11 x64 PC | Download the [Network ZIP](https://github.com/DUFZ777/fzor/releases/download/v0.7.0-alpha.2/FZOR_0.7.0_alpha2_Network.zip) and its [SHA-256 file](https://github.com/DUFZ777/fzor/releases/download/v0.7.0-alpha.2/FZOR_0.7.0_alpha2_Network_SHA256SUMS.txt). Follow the [pairing guide](network/START_RU.md). The ZIP contains the gateway and PowerShell client. |
 | Check an existing Alpha 2 gateway before pairing | Start at section 3 of the [pairing guide](network/START_RU.md). Keep your existing keys and skip installation. |
@@ -45,9 +53,9 @@ python3 -B pilot_demo.py
 - **Work.** The coordinator stores the queue in SQLite, reassigns expired leases and caches verified results. An operator reported 10 verified fragments on one Ubuntu host with six slots. Two local test clients using distinct certificates received eight verified receipts for the prime count above. Neither test establishes a speed or cost advantage.
 - **Resources.** A worker's owner sets CPU and memory limits. The core permits 1–16 concurrent slots per worker, subject to operator approval and local limits. Start the remote Alpha 2 pilot with one slot. See [resource controls](docs/MULTICORE_RU.md).
 - **Participation.** The [signed network view](docs/NETWORK_RU.md) counts worker identities, active slots, reported limits and verified work. One worker can have several slots. These figures cannot tell you how many distinct people are participating or how fast the network is.
-- **Research.** The [neural lab](docs/NEURAL_LAB_RU.md) tests small signed model shards and replicas locally. The pilot runs CPU tasks only. It does not serve a distributed LLM or execute arbitrary client code.
+- **Research.** The [neural lab](docs/NEURAL_LAB_RU.md) tests small signed model shards and replicas locally. Network jobs run on CPU only. The optional [device lab](device_lab.py) tests the same integer operations on a local OpenCL device alongside Python. It does not advertise GPU capacity to a coordinator. FZOR does not serve a distributed LLM or execute arbitrary client code.
 
-For technical context, see the [release notes](docs/RELEASE_NOTES_EN.md), [architecture](docs/ARCHITECTURE_05_RU.md) and [historical five-host results](docs/FIELD_REPORT_RC3_EN.md).
+For technical context, see the [release notes](docs/RELEASE_NOTES_EN.md), [current data flow](docs/UBUNTU_RU.md), [0.5 architecture](docs/ARCHITECTURE_05_RU.md) and [historical five-host results](docs/FIELD_REPORT_RC3_EN.md).
 
 ## Safety and scope
 
