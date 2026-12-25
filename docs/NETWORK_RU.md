@@ -17,6 +17,10 @@ runuser -u fzor06-requester -- python3 -B /opt/fzor-06/network_view.py \
 watch -n 10 'runuser -u fzor06-requester -- python3 -B /opt/fzor-06/network_view.py --config /var/lib/fzor06-requester/node.json'
 ```
 
+## Второй сервер Ubuntu
+
+См. [проверку шлюза и запуск ограниченного исполнителя](UBUNTU_RU.md). Заявки GitHub не учитываются в статистике. Состояние двух исполнителей подтверждается через `workers_online`, а работу обоих показывает только новый расчёт со вкладом каждого. В Network 0.7 поле `gpu_compute_supported` остаётся ложным независимо от локальных экспериментов с OpenCL.
+
 ## Подключённый компьютер Windows
 
 После [одобрения компьютера оператором](../network/START_RU.md) откройте PowerShell в папке `network` распакованного архива Network.

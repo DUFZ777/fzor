@@ -1,0 +1,29 @@
+name: Ubuntu pilot interest / Заявка на тест
+description: Volunteer for an Ubuntu test. This public form grants no access.
+title: "[Ubuntu pilot] Volunteer"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Public issue.** Anyone can read your GitHub name and answers. Leave the suggested title and use only the options below. Never post contact details, IPs, keys, configs, logs or files.
+        **Заявка открыта для чтения.** Будут видны ваш профиль и ответы. Оставьте заголовок без изменений. Не публикуйте личные данные или файлы.
+
+        One external CPU worker at a time. The operator must approve the device separately. Hardware experiments run locally. No payments, credentials or automatic enrollment.
+        Шлюз рассчитан на одного внешнего исполнителя. Заявка не подключает компьютер и не даёт разрешения на вычисления. Участие добровольное.
+  - type: dropdown
+    id: activity
+    attributes:
+      label: What can you test? / Что хотите проверить?
+      options:
+        - "Ubuntu 24.04 x86-64 — remote CPU worker / удалённый исполнитель CPU"
+        - "Ubuntu — offline OpenCL GPU experiment / локальный эксперимент с GPU"
+        - "Ubuntu — offline CPU or accelerator test / локальная проверка другого устройства"
+    validations:
+      required: true
+  - type: checkboxes
+    id: acknowledge
+    attributes:
+      label: Privacy and scope / Условия
+      options:
+        - label: I understand this issue is public and grants no network access. Заявка публичная и не даёт доступа к сети.
+          required: true

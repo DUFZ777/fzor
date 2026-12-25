@@ -2,7 +2,9 @@
 
 Open Reasoning. Individual Memory. Collective Power. See MANIFESTO.md, MISSION_RU.md and ARCHITECTURE_05_RU.md. Milestones, not dates or promises.
 
-- **Network 0.7.0-alpha.2** adds a private gateway for one approved Windows worker. [Verify the connection and work from both devices](../network/START_RU.md) before considering wider access.
+- **Ubuntu pilot**. [Public requests](https://github.com/DUFZ777/fzor/issues/new?template=ubuntu-pilot.yml) are separate from membership. Test one approved [Ubuntu worker](UBUNTU_RU.md) with the founder node, prove both completed fresh work, verify revocation and check network isolation before expanding admission.
+- **Network 0.7.0-alpha.2** adds a private gateway for one approved external device. The [original pairing guide](../network/START_RU.md) covers Windows.
+- **Device support**. The [offline experiment](UBUNTU_RU.md#opencl) checks three exact operations through Python and OpenCL. For production, require explicit local device consent, per-operation conformance tests, enforceable limits, independent verification, compatible claims, failure recovery and measured throughput. Do not equate CPU slots, GPU cores and accelerator counts.
 - **Core 0.6.0-rc1-fix1** supports bounded parallel CPU slots, local resource controls and signed aggregate statistics. The installer restricts database permissions on Ubuntu.
 - 0.5 RC1: closed verified numerical fabric, private memory, optional Windows client, signed aggregate stats, bounded typed local compute plan, signed contribution receipts, isolated tiny neural lab with replica recovery. Still 5 trusted workers, no WAN LLM, public enrollment, GPU execution, tokens or monetary accounting.
 - Next: profile real task cost, batch leases, adaptive chunk sizing, cheaper operation-specific verification without removing correctness guarantees. Verify Windows 10/11 on supported patched installations. Study local model serving, isolated GPU pilot, then secure two-host sharded inference with matching numeric results and failover. Never expose raw experimental RPC. Start with small model; distinguish serving and training.
