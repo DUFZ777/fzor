@@ -1,6 +1,6 @@
 # FZOR 0.8.0-preview.1 на Ubuntu · предварительная версия
 
-[Выпуск на GitHub](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.1) · [Исходники ZIP](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_Source.zip) · [SHA-256](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_SHA256SUMS.txt)
+[Выпуск на GitHub](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.1) · [Zenodo · 10.5281/zenodo.25667575](https://doi.org/10.5281/zenodo.25667575) · [Исходники ZIP](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_Source.zip) · [SHA-256](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_SHA256SUMS.txt)
 
 [Проверить первый сервер](#действующий-сервер) · [Запустить пример](#первый-тест) · [Подключить исполнителя](#участие) · [Прочитать показатели](#показатели) · [Остановить](#остановка)
 
