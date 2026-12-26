@@ -23,3 +23,40 @@ jobs:
       - run: python -B -m unittest discover -s tests -p test_fzor.py -v
       - run: python -B -m unittest discover -s tests -p test_multicore.py -k ResourceTests -v
       - run: python -B -m unittest discover -s tests -p test_multicore.py -k ControlHTTPTests -v
+  ubuntu-volunteer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-venv openssl
+      - name: Check a clean archive and the Ubuntu preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONDONTWRITEBYTECODE=1
+          out=$(mktemp -d)
+          mkdir "$out/src"
+          git archive --format=tar HEAD | tar -xf - -C "$out/src"
+          cd "$out/src"
+          /usr/bin/python3 -I -B verify_release.py
+          /usr/bin/python3 -m venv "$out/venv"
+          py="$out/venv/bin/python"
+          "$py" -I -B -m pip --isolated install --only-binary=:all: --require-hashes -r trial-linux.lock
+          "$py" -I -B -m pip check
+          "$py" -I -B network/verify_environment.py
+          "$py" -B -m unittest discover -s tests -p test_trial.py -v
+          "$py" -B -m unittest discover -s tests -p test_ubuntu_status.py -v
+          "$py" -B volunteer.py demo --run
+          "$py" -B test_db_mode.py
+          /usr/bin/python3 -I -B network/build_network.py "$out"
+          unzip -q "$out/FZOR_Network_development.zip" -d "$out"
+          cd "$out/network"
+          "$py" -I -B verify_bundle.py
+          "$py" -B check_admin.py
+          "$py" -B check_network.py
+          "$py" -B check_vpn_plan.py
+          "$py" -B check_operator.py
+          (cd app && "$py" -B verify_release.py && "$py" -B -m unittest discover -s tests)
+          "$py" -I -B verify_bundle.py
