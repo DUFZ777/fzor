@@ -4,6 +4,7 @@ type: software
 version: "0.8.0-preview.1"
 date-released: 2026-12-26
 url: "https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.1"
+doi: "10.5281/zenodo.25667575"
 title: "FZOR — Open Reasoning: Verifiable Volunteer Computing for Bounded Numerical Tasks"
 authors:
   - name: "DU"

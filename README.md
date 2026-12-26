@@ -8,7 +8,7 @@ Try a concrete example. A requester asks how many primes are at most one million
 
 ## Try a volunteer round on Ubuntu
 
-**[Ubuntu 0.8.0-preview.1](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.1)** · [Инструкция для Ubuntu](docs/PREVIEW_08_RU.md) · [Check an installed server](docs/PREVIEW_08_RU.md#действующий-сервер) · [Download ZIP](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_Source.zip) · [SHA-256](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_SHA256SUMS.txt)
+**[Ubuntu 0.8.0-preview.1](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.1)** · [Zenodo · 10.5281/zenodo.25667575](https://doi.org/10.5281/zenodo.25667575) · [Инструкция для Ubuntu](docs/PREVIEW_08_RU.md) · [Check an installed server](docs/PREVIEW_08_RU.md#действующий-сервер) · [Download ZIP](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_Source.zip) · [SHA-256](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_SHA256SUMS.txt)
 
 On Ubuntu 24.04 x86-64 with Python 3.12 and `python3-venv`, save the two release files in an empty directory. Run `sha256sum -c FZOR_0.8.0_preview1_SHA256SUMS.txt` there, then extract `FZOR_0.8.0_preview1_Source.zip` and enter `fzor/` as an ordinary user. The test fetches hash-pinned dependencies, uses a temporary directory, and runs two clients against an isolated loopback coordinator.
 
@@ -86,7 +86,7 @@ The core is limited to five active workers and five active requester credentials
 
 **Ubuntu trial**
 
-DU (2026). *FZOR — Open Reasoning: Verifiable Volunteer Computing for Bounded Numerical Tasks* (Version 0.8.0-preview.1) [Computer software]. [GitHub](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.1)
+DU (2026). *FZOR — Open Reasoning: Verifiable Volunteer Computing for Bounded Numerical Tasks* (Version 0.8.0-preview.1) [Computer software]. Zenodo. [10.5281/zenodo.25667575](https://doi.org/10.5281/zenodo.25667575)
 
 **Private gateway**
 
