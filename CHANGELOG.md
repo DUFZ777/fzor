@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased · Ubuntu volunteer preview 0.8
+
+- Run an isolated, temporary round with a signed admission check, short sessions and a fixed set of public inputs. Self-service admission applies only to this preview.
+- Let a volunteer select Python or an OpenCL device and restrict assignments to chosen operations. Check every fresh result with the CPU reference and verify each receipt.
+- Add a signed aggregate trial view and a separate read-only status command for the installed pilot. Compute the rolling 60-second counts and units in one query with a consistent time boundary.
+- Enforce one policy in the development gateway. Stop it after revocation or a failed restart. Keep the two-certificate fixture confined to local tests.
+- Use `FZOR_Network_development.zip` for the development build. Released archives and identifiers are unchanged.
+
 ## 0.7.0-alpha.2 — optional private worker gateway
 - Pair one trusted computer using a dedicated WireGuard profile, mutual TLS 1.3 and signed worker requests.
 - Check routing conflicts before staging. Limit request sizes, bound responses and restrict access to worker routes.

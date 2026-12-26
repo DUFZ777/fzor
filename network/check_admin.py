@@ -37,8 +37,35 @@ class Control(unittest.TestCase):
         with self.assertRaises(RuntimeError):m.approve(self.p,self.sha,1)
         self.assertFalse(self.net.admin_status()['nodes'][0]['active'])
         self.assertFalse(list((m.D/'peers').iterdir()))
+    def test_second_enrollment_and_wrong_revoke(self):
+        m.approve(self.p,self.sha,1)
+        gp=m.D/'gateway.public.json'
+        more=m.D.parent/'other'
+        join(more,gp,digest(gp))
+        f=more/'device.public.json'
+        with self.assertRaises(ValueError):
+            m.approve(f,digest(f),1)
+        with self.assertRaises(ValueError):
+            m.revoke(loads(f.read_bytes())['data']['id'])
+        self.assertEqual(len(self.net.admin_status()['nodes']),1)
+        self.assertEqual(len(list((m.D/'peers').iterdir())),1)
+        m.revoke(self.node)
+        self.assertEqual(self.restart.call_args.args[0],['systemctl','stop','fzor-gate07'])
+        m.approve(f,digest(f),1)
+
+    def test_stop_if_coordinator_unavailable(self):
+        m.approve(self.p,self.sha,1)
+        with patch.object(m,'coord',side_effect=RuntimeError()):
+            with self.assertRaises(RuntimeError):
+                m.revoke(self.node)
+        self.assertFalse(list((m.D/'peers').iterdir()))
+        self.assertEqual(self.restart.call_args.args[0],['systemctl','stop','fzor-gate07'])
+        m.revoke(self.node)
+        self.assertFalse(self.net.admin_status()['nodes'][0]['active'])
+
     def test_bounds(self):
         with self.assertRaises(ValueError):m.approve(self.p,self.sha,17)
+        with self.assertRaises(ValueError):m.approve(self.p,self.sha,True)
         with self.assertRaises(ValueError):m.revoke('founder-worker')
         self.assertFalse(self.net.admin_status()['nodes'])
 if __name__=='__main__':unittest.main(verbosity=2)

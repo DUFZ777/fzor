@@ -26,10 +26,14 @@ class Pilot(unittest.IsolatedAsyncioTestCase):
         backend=make_server(net,'127.0.0.1',0)
         threading.Thread(target=backend.serve_forever,daemon=True).start()
         self.addCleanup(backend.server_close);self.addAsyncCleanup(asyncio.to_thread,backend.shutdown)
-        peers=loadpeers(d)
+        peers=loadpeers(d,two_client_test=True)
         runner=web.AppRunner(app(d,peers,'http://127.0.0.1:'+str(backend.server_port)),access_log=None)
         await runner.setup();self.addAsyncCleanup(runner.cleanup)
         await web.TCPSite(runner,'127.0.0.1',18793,ssl_context=context(d,peers)).start()
+    async def test_live_profile_refuses_two(self):
+        with self.assertRaises(ValueError):
+            loadpeers(self.d)
+
     async def test_real_children(self):
         for c in self.clients:
             await asyncio.to_thread(c.call,'/v1/telemetry',dict(contract=CONTRACT,logical_cpus=2,cpu_millicores=1000,slots=1,memory_mib=512))
