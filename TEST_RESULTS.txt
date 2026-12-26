@@ -1,3 +1,28 @@
+FZOR 0.8.0-preview.1 | Ubuntu volunteer trial | 26 December 2026
+Source of the executable code: DUFZ777/fzor @ 0497b03bfb202d167b634946bcc90689bec0a6e0
+The release revises documentation, citation metadata and checksums only.
+Runtime and test sources are unchanged from the tested code.
+
+Linux, Python 3.12.16
+- Core test discovery with the trial dependencies installed: 146 passed.
+- Separate database permissions test: 1 passed.
+- Development gateway package: 75 passed, including 44 shared application
+  tests. These totals overlap and must not be added as independent cases.
+- Python + PoCL OpenCL CPU: 58 receipts per client, 116 verified fragments,
+  zero failed attempts, zero active sessions after both clients left.
+- Three repeated runs with five concurrent clients on one host each verified
+  116 distinct fragments exactly once. No WAN performance was measured.
+- A local HTTPS proxy negotiated TLS 1.3. An untrusted certificate failed.
+- Reference results: prime count 78498, population variance
+  13460581959/64000000, Monte Carlo estimate 101/32.
+
+The physical GPU, external multi-host enrollment, the public perimeter
+and the transient systemd demo on the operator's host require field tests.
+This record does not establish a speedup, energy savings or verified
+physical hardware identities. See docs/PREVIEW_08_RU.md for reproduction.
+
+Historical test record follows
+--------------------------------
 FZOR 0.6.0 RC1 - experimental source candidate
 2026-12-16; local Linux execution environment, no native systemd/cgroup v2 available.
 Full suite: python3 -B -m unittest discover -s tests -v

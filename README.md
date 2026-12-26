@@ -8,9 +8,9 @@ Try a concrete example. A requester asks how many primes are at most one million
 
 ## Try a volunteer round on Ubuntu
 
-**0.8 preview on main** · [Инструкция для Ubuntu](docs/PREVIEW_08_RU.md) · [Check an installed server](docs/PREVIEW_08_RU.md#действующий-сервер) · [Download main](https://github.com/DUFZ777/fzor/archive/refs/heads/main.zip)
+**[Ubuntu 0.8.0-preview.1](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.1)** · [Инструкция для Ubuntu](docs/PREVIEW_08_RU.md) · [Check an installed server](docs/PREVIEW_08_RU.md#действующий-сервер) · [Download ZIP](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_Source.zip) · [SHA-256](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_SHA256SUMS.txt)
 
-From a clean source archive on Ubuntu 24.04 x86-64 with Python 3.12 and `python3-venv`, use an ordinary account. The test fetches hash-pinned dependencies, uses a temporary directory, and runs two clients against an isolated loopback coordinator.
+On Ubuntu 24.04 x86-64 with Python 3.12 and `python3-venv`, save the two release files in an empty directory. Run `sha256sum -c FZOR_0.8.0_preview1_SHA256SUMS.txt` there, then extract `FZOR_0.8.0_preview1_Source.zip` and enter `fzor/` as an ordinary user. The test fetches hash-pinned dependencies, uses a temporary directory, and runs two clients against an isolated loopback coordinator.
 
 ```bash
 python3 -I -B verify_release.py
@@ -43,7 +43,7 @@ The Alpha 2 gateway accepts **one external worker** over a dedicated WireGuard t
 | Set up a new Ubuntu 24.04 host | Install the [0.6.0-rc1-fix1 core](https://github.com/DUFZ777/fzor/releases/tag/v0.6.0-rc1-fix1) using the [server guide](docs/SINGLE_SERVER_06_RU.md). The coordinator listens on loopback and reports `0.6.0-rc1`. |
 | Connect a trusted Windows 10 or 11 x64 PC | Download the [Network ZIP](https://github.com/DUFZ777/fzor/releases/download/v0.7.0-alpha.2/FZOR_0.7.0_alpha2_Network.zip) and its [SHA-256 file](https://github.com/DUFZ777/fzor/releases/download/v0.7.0-alpha.2/FZOR_0.7.0_alpha2_Network_SHA256SUMS.txt). Follow the [pairing guide](network/START_RU.md). The ZIP contains the gateway and PowerShell client. |
 | Check an existing Alpha 2 gateway before pairing | Start at section 3 of the [pairing guide](network/START_RU.md). Keep your existing keys and skip installation. |
-| Reproduce the release | Use the [tagged source](https://github.com/DUFZ777/fzor/tree/v0.7.0-alpha.2) and the [build and test instructions](network/README.md). The main branch builds a separately named development ZIP. GitHub's automatic source archives require a build step. |
+| Reproduce the private 0.7 release | Use the [tagged source](https://github.com/DUFZ777/fzor/tree/v0.7.0-alpha.2) and the [build and test instructions](network/README.md). The main branch builds a separately named development ZIP. The standalone 0.7 gateway requires a build step. The 0.8 demo runs directly from its extracted source. |
 
 **Existing RC1 operators** should keep their current node. Do not rerun `first-node.sh`. See the [Fix1 database permissions check](docs/SINGLE_SERVER_06_RU.md#fix1) for the standard isolated installation.
 
@@ -58,7 +58,7 @@ python3 -B local_compute.py prime-count-v1 '{"limit":1000000,"chunk":100000}'
 
 The result should contain `"prime_count": 78498`. The integrity check rejects unlisted files, including `.git` and `__pycache__`. Use an extracted archive for that check. The `-B` flag prevents Python from adding bytecode files.
 
-For the core tests and the five-process demo, extract the [current main branch](https://github.com/DUFZ777/fzor/archive/refs/heads/main.zip) into a separate clean directory. It includes a fix for a timing issue in the demo's recovery check. The Alpha 2 tag predates this fix. Install OpenSSL and run the following commands in the new directory. The [Network suite](network/README.md#test-without-installing-services) runs separately.
+For the core tests and the five-process demo, extract the [0.8 preview](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_Source.zip) into a separate clean directory. It includes a fix for a timing issue in the demo's recovery check. The Alpha 2 tag predates this fix. Install OpenSSL and run the following commands in the new directory. The [Network suite](network/README.md#test-without-installing-services) runs separately.
 
 ```bash
 python3 -B verify_release.py
@@ -83,6 +83,12 @@ The Alpha 2 gateway uses a dedicated WireGuard tunnel and mutual TLS 1.3. Keep t
 The core is limited to five active workers and five active requester credentials. A single trusted coordinator verifies fresh results. The private pilot has no public enrollment, automatic software deployment or high-availability guarantee. Windows resource isolation still needs native validation.
 
 ## Cite FZOR
+
+**Ubuntu trial**
+
+DU (2026). *FZOR — Open Reasoning: Verifiable Volunteer Computing for Bounded Numerical Tasks* (Version 0.8.0-preview.1) [Computer software]. [GitHub](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.1)
+
+**Private gateway**
 
 DU (2026). *FZOR — Open Reasoning: Verifiable Volunteer Computing for Bounded Numerical Tasks* (Version 0.7.0-alpha.2) [Computer software]. Zenodo. [10.5281/zenodo.25501109](https://doi.org/10.5281/zenodo.25501109)
 
