@@ -1,5 +1,15 @@
 # FZOR release notes
 
+## Ubuntu 0.8.0-preview.1 · 26 December 2026
+
+[GitHub release](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.1) · [Russian operator guide](PREVIEW_08_RU.md) · [Test record](../TEST_RESULTS.txt)
+
+Volunteers can join a temporary round with its URL and a shared public verification key. They choose an execution backend, allowed operations and a limit on the number of fragments. A coordinator checks each returned result against a CPU reference, issues signed receipts and reports aggregate activity. A short challenge tests compatibility. The device class is self-reported.
+
+The [source archive](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_Source.zip) and [SHA-256 file](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_SHA256SUMS.txt) contain everything needed from this repository for the CPU demo. Python 3.12, venv and access to the pinned packages on PyPI are required. OpenCL is optional. Verify the archive before extraction. In the extracted `fzor` directory, run `python3 -I -B verify_release.py` followed by `bash ubuntu-demo.sh --run`.
+
+Two local clients processed 116 fragments and returned 78,498 primes up to one million, an exact population variance of 13460581959/64000000 and a Monte Carlo estimate of 101/32. The OpenCL test used a CPU. Physical GPUs, public enrollment over the Internet and performance across separate hosts remain unverified. Keep the 0.6 core, 0.7 private gateway and all trial listeners isolated. This preview does not install or upgrade services.
+
 ## Network 0.7.0-alpha.2 · 21 December 2026
 
 [GitHub release](https://github.com/DUFZ777/fzor/releases/tag/v0.7.0-alpha.2) · [Zenodo archive](https://doi.org/10.5281/zenodo.25501109) · [Ubuntu and Windows guide in Russian](../network/START_RU.md)
