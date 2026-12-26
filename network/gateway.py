@@ -1,4 +1,4 @@
-"""FZOR 0.7.0-alpha.2. One private IPv4 interface. No public admission."""
+"""FZOR 0.7 development. One private IPv4 interface. No public admission."""
 import asyncio,collections,ssl,logging,time
 from enrollment import *
 from aiohttp import web,ClientSession,ClientTimeout,TCPConnector,DummyCookieJar,ClientError
@@ -13,13 +13,14 @@ def context(d,peers):
     c.load_cert_chain(d/'tls.pem',d/'tls.key')
     for j in peers.values():c.load_verify_locations(cadata=j['cert'])
     return c
-def loadpeers(d):
+def loadpeers(d, *, two_client_test=False):
     peers={}
     for p in (d/'peers').glob('pc-*.json'):
+        require(p.is_file() and not p.is_symlink() and p.stat().st_nlink==1, 'Regular device policy required')
         j=loads(p.read_bytes())
         require(re.fullmatch('pc-[0-9a-f]{12}',j['id']) and p.stem==j['id'],'Device policy')
         f=certcheck(j['cert'],j['id'])
-        require(f not in peers and len(peers)<4,'Duplicate or too many devices')
+        require(f not in peers and len(peers)<(2 if two_client_test else 1),'Duplicate or too many devices')
         peers[f]=j
     return peers
 def app(d,peers,backend='http://127.0.0.1:18790',allowed_ip='127.0.0.1'):
@@ -75,6 +76,7 @@ def app(d,peers,backend='http://127.0.0.1:18790',allowed_ip='127.0.0.1'):
 if __name__=='__main__':
     d=Path(sys.argv[1]).resolve();host=str(ip(loads((d/'gateway.public.json').read_bytes())['host']))
     peers=loadpeers(d)
+    require(len(peers)==1, 'Approve one external worker before starting the gateway')
     peer=str(ip(sys.argv[2]))
     require(peer!=host and not ip(peer).is_loopback,"Distinct private VPN peer required")
     web.run_app(app(d,peers,allowed_ip=peer),host=host,port=18793,ssl_context=context(d,peers),access_log=None,backlog=16,print=None)
