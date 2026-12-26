@@ -27,6 +27,7 @@ CREATE INDEX IF NOT EXISTS events_kind_at ON events(json_extract(data,'$.kind'),
 class Conflict(ValueError): pass
 class Busy(RuntimeError): pass
 class Coordinator:
+    wait_for_new_workers = False
     def __init__(self,path,key,clock=time.time,lease=LEASE,verify_ttl=VERIFY_TTL):
         self.path=Path(path); self.key=key; self.public=pub(key); self.clock=clock; self.lease=lease; self.verify_ttl=verify_ttl
         self.verify_slots=threading.BoundedSemaphore(2)
@@ -109,7 +110,7 @@ class Coordinator:
             c.execute('UPDATE identities SET failed=failed+1 WHERE id=?',(j['worker'],))
         # A single worker cannot burn all attempts; if all currently authorized workers are exhausted, stop for review.
         eligible=c.execute("SELECT count(*) FROM identities i WHERE role='worker' AND active=1 AND COALESCE((SELECT n FROM failures f WHERE f.job=? AND f.worker=i.id),0)<2",(j['id'],)).fetchone()[0]
-        state='review' if j['attempts']>=8 or eligible==0 else 'ready'
+        state='review' if j['attempts']>=8 or (eligible==0 and not self.wait_for_new_workers) else 'ready'
         c.execute('UPDATE jobs SET state=?,generation=generation+1,worker=NULL,lease=NULL,deadline=NULL WHERE id=?',(state,j['id']))
         if state=='review': c.execute("UPDATE campaigns SET state='review' WHERE id=? AND state='active'",(j['campaign'],))
         self.event(c,'retry',job=j['id'],reason=reason,state=state)
@@ -178,13 +179,26 @@ class Coordinator:
             c.execute('DELETE FROM worker_capacity WHERE id=?',(worker,))
             c.execute('DELETE FROM worker_resources WHERE id=?',(worker,))
             self.event(c,'worker_slots',worker=worker,slots=slots)
-    def claim(self,worker,body):
-        fields(body,'contract');
+    def claim(self,worker,body,*,allowed_ops=None):
+        # A local scheduler may narrow the operation set. The v1 client cannot widen it.
+        allowed = OPS if allowed_ops is None else allowed_ops
+        if (type(allowed) not in (tuple,list) or not 1 <= len(allowed) <= len(OPS)
+                or any(op not in OPS for op in allowed) or len(set(allowed)) != len(allowed)):
+            raise ValueError('invalid operation filter')
+        fields(body,'contract')
         if body['contract']!=CONTRACT: raise ValueError('worker version')
         with self.tx() as c:
             self.active(c,worker,'worker'); self.touch(c,worker); self.expire(c)
             if c.execute("SELECT count(*) FROM jobs WHERE worker=? AND state IN ('leased','verifying')",(worker,)).fetchone()[0]>=self.slots(c,worker): return None
-            j=c.execute('''SELECT j.*,a.op,a.owner FROM jobs j JOIN campaigns a ON a.id=j.campaign JOIN identities i ON i.id=a.owner WHERE j.state='ready' AND a.state='active' AND i.active=1 AND COALESCE((SELECT n FROM failures f WHERE f.job=j.id AND f.worker=?),0)<2 ORDER BY i.turn,a.created,a.id,j.seq LIMIT 1''',(worker,)).fetchone()
+            j=c.execute('''
+                SELECT j.*,a.op,a.owner FROM jobs j
+                JOIN campaigns a ON a.id=j.campaign
+                JOIN identities i ON i.id=a.owner
+                WHERE j.state='ready' AND a.state='active' AND i.active=1
+                  AND a.op IN (SELECT value FROM json_each(?))
+                  AND COALESCE((SELECT n FROM failures f WHERE f.job=j.id AND f.worker=?),0)<2
+                ORDER BY i.turn,a.created,a.id,j.seq LIMIT 1
+            ''',(canonical(allowed).decode(),worker)).fetchone()
             if not j: return None
             # Fair round-robin across owners by latest assignment. Never delay first eligible pull.
             turn=c.execute('SELECT COALESCE(MAX(turn),0)+1 FROM identities').fetchone()[0]; c.execute('UPDATE identities SET turn=? WHERE id=?',(turn,j['owner']))
@@ -306,8 +320,18 @@ class Coordinator:
             total=c.execute("SELECT coalesce(sum(completed),0),coalesce(sum(failed),0) FROM identities WHERE role='worker'").fetchone()
             cached=c.execute("SELECT count(*) FROM jobs WHERE source='cache-exact'").fetchone()[0]
             unique=c.execute('SELECT count(*) FROM cache').fetchone()[0]
-            recent=c.execute("SELECT count(*) FROM events WHERE json_extract(data,'$.kind')='commit' AND json_extract(data,'$.at') BETWEEN ? AND ?",(now-60,now)).fetchone()[0]
-            work={r[0]:r[1] for r in c.execute("SELECT a.op,sum(json_extract(j.payload,'$.hi')-json_extract(j.payload,'$.lo')) FROM events e JOIN jobs j ON j.id=json_extract(e.data,'$.job') JOIN campaigns a ON a.id=j.campaign WHERE json_extract(e.data,'$.kind')='commit' AND json_extract(e.data,'$.at') BETWEEN ? AND ? GROUP BY a.op",(now-60,now))}
+            # Timestamps are integral seconds. Use (now - 60, now] exactly once.
+            summary = c.execute("""
+                SELECT a.op, count(*),
+                       sum(json_extract(j.payload,'$.hi') - json_extract(j.payload,'$.lo'))
+                FROM events e JOIN jobs j ON j.id=json_extract(e.data,'$.job')
+                JOIN campaigns a ON a.id=j.campaign
+                WHERE json_extract(e.data,'$.kind')='commit'
+                  AND json_extract(e.data,'$.at') > ? AND json_extract(e.data,'$.at') <= ?
+                GROUP BY a.op
+            """, (now-60,now)).fetchall()
+            recent = sum(row[1] for row in summary)
+            work = {row[0]:row[2] for row in summary}
             result={'verified_units_last_60s_by_op':work,'verified_fragments_last_60s':recent,'domain':'fzor-network-stats-v1','version':VERSION,'at':now,'window_seconds':35,'capacity_window_seconds':90,'requester_credentials':counts.get('requester',0),'requesters_recent':live.get('requester',0),'workers_registered':counts.get('worker',0),'workers_online':live.get('worker',0),'workers_busy':busy,'workers_capacity_reported':capacity[0],'workers_capacity_unknown':live.get('worker',0)-capacity[0],'reported_logical_cpus':capacity[2],'reported_cpu_millicores':capacity[1],'gpu_compute_supported':False,'ready_fragments':jobs.get('ready',0),'leased_fragments':jobs.get('leased',0),'verifying_fragments':jobs.get('verifying',0),'verified_worker_fragments':total[0],'failed_attempts':total[1],'cache_hits':cached,'cache_entries':unique,'own':{'role':role,'completed':own['completed'],'failed':own['failed']} if role=='worker' else {'role':role,'campaigns':c.execute('SELECT count(*) FROM campaigns WHERE owner=?',(identity,)).fetchone()[0]}}
             result.update(worker_slots_authorized=slot_stats[0],online_slots_authorized=slot_stats[1],live_leases=live_leases,reported_memory_mib=mem[1],workers_memory_reported=mem[0],reported_active_slots=mem[2])
         return sign(self.key,result)

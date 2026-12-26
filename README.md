@@ -6,13 +6,32 @@ FZOR tests whether volunteers can pool spare computing time to make research les
 
 Try a concrete example. A requester asks how many primes are at most one million. The coordinator splits the range into fragments. Workers request fragments within limits set by their owners. A worker that goes offline can be replaced when its lease expires. The coordinator recomputes each fresh result, caches verified work and returns **78,498**. A repeat can reuse the cache. Full verification costs CPU time, so sharing does not guarantee savings.
 
+## Try a volunteer round on Ubuntu
+
+**0.8 preview on main** · [Инструкция для Ubuntu](docs/PREVIEW_08_RU.md) · [Check an installed server](docs/PREVIEW_08_RU.md#действующий-сервер) · [Download main](https://github.com/DUFZ777/fzor/archive/refs/heads/main.zip)
+
+From a clean source archive on Ubuntu 24.04 x86-64 with Python 3.12 and `python3-venv`, use an ordinary account. The test fetches hash-pinned dependencies, uses a temporary directory, and runs two clients against an isolated loopback coordinator.
+
+```bash
+python3 -I -B verify_release.py
+bash ubuntu-demo.sh --run
+```
+
+Look for **116 verified fragments, 58 receipts per client and zero sessions after exit**. The two clients take turns on one host. This tests correctness. It does not measure a speedup.
+
+To host a temporary round, follow the [operator and volunteer guide](docs/PREVIEW_08_RU.md#участие). Participants use a shared **public** round key, choose their operations and cap the number of fragments. Up to five simultaneous sessions can self-register for the built-in tasks. The server starts only on loopback. A remote test requires a separately reviewed HTTPS endpoint. There is no permanent public server address in this repository.
+
+The preview supports Python and optional OpenCL on explicitly selected devices. OpenCL was exercised on CPU. Physical GPUs and other accelerators still need validation. Statistics count sessions and verified work. Declared device classes do not prove ownership, available speed or the number of people.
+
+## Existing private pilot
+
 **Network 0.7.0-alpha.2** · [GitHub release](https://github.com/DUFZ777/fzor/releases/tag/v0.7.0-alpha.2) · [Zenodo DOI 10.5281/zenodo.25501109](https://doi.org/10.5281/zenodo.25501109) · [Как устроена сеть и как участвовать с Ubuntu](docs/UBUNTU_RU.md) · [Миссия проекта](docs/MISSION_RU.md)
 
 **[Volunteer for an Ubuntu test · Подать заявку](https://github.com/DUFZ777/fzor/issues/new?template=ubuntu-pilot.yml)** · [View public requests](https://github.com/DUFZ777/fzor/issues?q=is%3Aissue%20is%3Aopen%20in%3Atitle%20%22Ubuntu%20pilot%22)
 
 Anyone can run a local experiment or submit a public expression of interest. Your GitHub name and answers are visible. Keep server details, keys and contact information out of issues. Each self-hosted coordinator runs its own network. Installing FZOR does not connect you to the founder's node.
 
-The Alpha 2 gateway accepts **one external worker** over a dedicated WireGuard tunnel after manual device approval. There is no join code or automatic admission. External workers contribute CPU time and can read aggregate statistics and their receipts. They cannot submit tasks through the gateway. Physical two-host acceptance and external firewall validation are pending.
+The Alpha 2 gateway accepts **one external worker** over a dedicated WireGuard tunnel after manual device approval. The private pilot has no join code or automatic admission. External workers contribute CPU time and can read aggregate statistics and their receipts. They cannot submit tasks through the gateway. Physical two-host acceptance and external firewall validation are pending.
 
 ## Start here
 
@@ -20,11 +39,11 @@ The Alpha 2 gateway accepts **one external worker** over a dedicated WireGuard t
 | --- | --- |
 | Try a calculation on one machine | Run the [local example](#local-example) below. No account, VPN or API key is required. |
 | Check an existing Ubuntu server or volunteer a second Ubuntu host | Use the [Ubuntu guide](docs/UBUNTU_RU.md). Check the existing services first. The additional Linux worker procedure is experimental. |
-| Try a different processor | Run the [local device lab](docs/UBUNTU_RU.md#opencl) with an explicitly chosen OpenCL device. The live pilot uses CPU only. |
+| Try a different processor | Run the [local device lab](docs/UBUNTU_RU.md#opencl) with an explicitly chosen OpenCL device. The 0.7 gateway uses CPU only. |
 | Set up a new Ubuntu 24.04 host | Install the [0.6.0-rc1-fix1 core](https://github.com/DUFZ777/fzor/releases/tag/v0.6.0-rc1-fix1) using the [server guide](docs/SINGLE_SERVER_06_RU.md). The coordinator listens on loopback and reports `0.6.0-rc1`. |
 | Connect a trusted Windows 10 or 11 x64 PC | Download the [Network ZIP](https://github.com/DUFZ777/fzor/releases/download/v0.7.0-alpha.2/FZOR_0.7.0_alpha2_Network.zip) and its [SHA-256 file](https://github.com/DUFZ777/fzor/releases/download/v0.7.0-alpha.2/FZOR_0.7.0_alpha2_Network_SHA256SUMS.txt). Follow the [pairing guide](network/START_RU.md). The ZIP contains the gateway and PowerShell client. |
 | Check an existing Alpha 2 gateway before pairing | Start at section 3 of the [pairing guide](network/START_RU.md). Keep your existing keys and skip installation. |
-| Reproduce the release | Follow the [build and test instructions](network/README.md). GitHub's automatic source archives require a build step. |
+| Reproduce the release | Use the [tagged source](https://github.com/DUFZ777/fzor/tree/v0.7.0-alpha.2) and the [build and test instructions](network/README.md). The main branch builds a separately named development ZIP. GitHub's automatic source archives require a build step. |
 
 **Existing RC1 operators** should keep their current node. Do not rerun `first-node.sh`. See the [Fix1 database permissions check](docs/SINGLE_SERVER_06_RU.md#fix1) for the standard isolated installation.
 
@@ -53,15 +72,15 @@ python3 -B pilot_demo.py
 - **Work.** The coordinator stores the queue in SQLite, reassigns expired leases and caches verified results. An operator reported 10 verified fragments on one Ubuntu host with six slots. Two local test clients using distinct certificates received eight verified receipts for the prime count above. Neither test establishes a speed or cost advantage.
 - **Resources.** A worker's owner sets CPU and memory limits. The core permits 1–16 concurrent slots per worker, subject to operator approval and local limits. Start the remote Alpha 2 pilot with one slot. See [resource controls](docs/MULTICORE_RU.md).
 - **Participation.** The [signed network view](docs/NETWORK_RU.md) counts worker identities, active slots, reported limits and verified work. One worker can have several slots. These figures cannot tell you how many distinct people are participating or how fast the network is.
-- **Research.** The [neural lab](docs/NEURAL_LAB_RU.md) tests small signed model shards and replicas locally. Network jobs run on CPU only. The optional [device lab](device_lab.py) tests the same integer operations on a local OpenCL device alongside Python. It does not advertise GPU capacity to a coordinator. FZOR does not serve a distributed LLM or execute arbitrary client code.
+- **Research.** The [neural lab](docs/NEURAL_LAB_RU.md) tests small signed model shards and replicas locally. The 0.6/0.7 network runs on CPU only. The optional [device lab](device_lab.py) tests the same integer operations on a local OpenCL device alongside Python. It does not advertise GPU capacity to a coordinator. FZOR does not serve a distributed LLM or execute arbitrary client code.
 
 For technical context, see the [release notes](docs/RELEASE_NOTES_EN.md), [current data flow](docs/UBUNTU_RU.md), [0.5 architecture](docs/ARCHITECTURE_05_RU.md) and [historical five-host results](docs/FIELD_REPORT_RC3_EN.md).
 
 ## Safety and scope
 
-The Alpha 2 gateway uses a dedicated WireGuard tunnel and mutual TLS 1.3. Keep the coordinator and control panel on loopback. Never publish keys, private inputs, raw host logs or the dashboard URL. Only use public numerical inputs. Review the [security policy](SECURITY.md) before connecting a computer.
+The Alpha 2 gateway uses a dedicated WireGuard tunnel and mutual TLS 1.3. Keep the coordinator and control panel on loopback. Never route preview traffic to the private pilot. Never publish keys, private inputs, raw host logs or the dashboard URL. Only use public numerical inputs. Review the [security policy](SECURITY.md) before connecting a computer.
 
-The core is limited to five active workers and five active requester credentials. A single trusted coordinator verifies fresh results. The pilot has no public enrollment, automatic software deployment or high-availability guarantee. Windows resource isolation still needs native validation.
+The core is limited to five active workers and five active requester credentials. A single trusted coordinator verifies fresh results. The private pilot has no public enrollment, automatic software deployment or high-availability guarantee. Windows resource isolation still needs native validation.
 
 ## Cite FZOR
 

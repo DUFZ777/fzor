@@ -1,4 +1,14 @@
-# Security policy — closed pilot only
+# Security policy
+
+## Ubuntu 0.8 volunteer preview
+
+Run the [preview](docs/PREVIEW_08_RU.md) separately, under an unprivileged user. It creates a new signing key, a private temporary directory and a fresh coordinator for one bounded round. It does not read pilot credentials, serve uploaded programs, create operating system accounts or admit volunteers to the installed network. No production service should use preview keys.
+
+The trial accepts up to five sessions at a time and 64 keys per round. Registration checks possession of a key and answers to small test vectors. A key is not proof of a person, machine, device class or continued availability. An operator can stop the round to withdraw access. A new key may re-enter, and a single party may occupy the available slots. Use only a controlled test environment. Do not expose the HTTP listener directly or give volunteers shell access. Anonymous statistics expose activity, including information that may be attributable in small groups.
+
+A tested HTTPS deployment requires an independently checked TLS endpoint, access controls, pre-upload limits, connection limits and rate limits at the edge. The in-process limits cannot protect a public service from resource exhaustion. The service assumes one process and serializes work. Device selection is local and voluntary. The preview has no hard GPU power, thermal or runtime guard. The protocol accepts only predefined integer fragments, and the coordinator verifies every new result. A successful demonstration says nothing about cost savings, available GPU speed or an external security review.
+
+If you find a security issue, use a verified private reporting channel. Keep keys, private inputs and raw logs out of public issues.
 
 ## Network 0.7.0-alpha.2 and the isolated 0.6 core
 
