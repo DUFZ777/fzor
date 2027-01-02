@@ -73,6 +73,10 @@ def endpoint(url):
     return addr
 
 
+class GatewayUnavailable(RuntimeError):
+    """Retry only a previously computed, idempotent submission."""
+
+
 class Remote:
     """No redirects, cookies or environment proxies. Require a pinned round key even over TLS."""
 
@@ -105,10 +109,15 @@ class Remote:
             response = conn.getresponse()
             if response.status == 429:
                 return None
+            if response.status in (502, 503, 504):
+                raise GatewayUnavailable(f"trial HTTP {response.status}")
             if response.status != 200:
                 raise RuntimeError(f"trial HTTP {response.status}")
             require(response.headers.get_content_type() == "application/json")
+            size = response.length
             raw = response.read(16385)
+            if size is not None and len(raw) < min(size, 16385):
+                raise http.client.IncompleteRead(raw, size - len(raw))
             require(len(raw) <= 16384)
             return wire.loads(raw)
 
@@ -202,7 +211,26 @@ class Volunteer:
         wire.validate_result(op, part, result)
         require(time.time() < min(grant["expires_at"], self.deadline))
         lease = {k: grant[k] for k in ("job", "generation", "lease")}
-        ack = self.signed("submit", {**lease, "result": result})
+        # A dropped ACK may follow a durable commit. Keep the lease, generation and
+        # result identical, but sign a fresh transport nonce. Never replay a claim.
+        submission = {**lease, "result": result}
+        expires = min(grant["expires_at"], self.deadline)
+        for attempt in range(3):
+            try:
+                ack = self.signed("submit", submission)
+                break
+            except (
+                ConnectionError,
+                TimeoutError,
+                http.client.IncompleteRead,
+                ssl.SSLEOFError,
+                GatewayUnavailable,
+            ):
+                delay = 0.3 * (attempt + 1)
+                if attempt == 2 or time.time() + delay + 1 >= expires:
+                    raise
+                time.sleep(delay)
+                require(time.time() < expires)
         if ack["status"] != "committed":
             self.identity = None  # The coordinator has quarantined the session.
             raise RuntimeError("computation rejected")
@@ -242,7 +270,12 @@ def participate(args):
     try:
         while worker.step():
             pass
-    finally:
+    except BaseException:
+        # Cleanup failure must not mask a bad signature or the original link error.
+        with contextlib.suppress(Exception):
+            worker.leave()
+        raise
+    else:
         worker.leave()
     return worker.report()
 

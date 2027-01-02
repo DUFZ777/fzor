@@ -40,15 +40,15 @@ class RC2Tests(unittest.TestCase):
             with self.assertRaises(ValueError): make_server(self.net,'127.0.0.1',0,peers=peers)
         with self.assertRaisesRegex(ValueError,'allowlist'): make_server(self.net,'10.0.0.1',0)
     def test_enrollment_digest(self):
-        d=self.d/'cli'; cmd=[sys.executable,str(ROOT/'coordinator.py'),'--data',str(d)]; subprocess.run(cmd+['init'],check=True,capture_output=True)
+        d=self.d/'cli'; cmd=[sys.executable,'-B',str(ROOT/'coordinator.py'),'--data',str(d)]; subprocess.run(cmd+['init'],check=True,capture_output=True)
         p=self.d/'r.public.json'; raw=canonical({'id':'r','role':'requester','public':pub(self.key)})+b'\n'; p.write_bytes(raw)
         for args in ([],['--sha256','0'*64]):
             r=subprocess.run(cmd+['enroll',str(p)]+args,capture_output=True); self.assertNotEqual(r.returncode,0)
         r=subprocess.run(cmd+['enroll',str(p),'--sha256',hashlib.sha256(raw).hexdigest()],capture_output=True); self.assertEqual(r.returncode,0,r.stderr)
     def test_cli_rejects_bad_anchor(self):
-        d=self.d/'anchor'; cmd=[sys.executable,str(ROOT/'coordinator.py'),'--data',str(d)]; subprocess.run(cmd+['init'],check=True,capture_output=True)
+        d=self.d/'anchor'; cmd=[sys.executable,'-B',str(ROOT/'coordinator.py'),'--data',str(d)]; subprocess.run(cmd+['init'],check=True,capture_output=True)
         anchor=self.d/'wrong.json'; anchor.write_bytes(canonical(self.net.checkpoint()))
-        r=subprocess.run([sys.executable,str(ROOT/'transport.py'),'--data',str(d),'--anchor',str(anchor),'--port','0'],capture_output=True,timeout=5); self.assertNotEqual(r.returncode,0)
+        r=subprocess.run([sys.executable,'-B',str(ROOT/'transport.py'),'--data',str(d),'--anchor',str(anchor),'--port','0'],capture_output=True,timeout=5); self.assertNotEqual(r.returncode,0)
     def test_benchmark_cold_warm_http(self):
         from benchmark_pilot import campaign, summary
         rk=key_from(new_key()); wk=key_from(new_key())

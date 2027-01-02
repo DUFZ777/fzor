@@ -1,4 +1,4 @@
-param([ValidateSet("install","join","panel","status","receipts")][string]$Action="status")
+param([ValidateSet("install","join","panel","status","receipts","console")][string]$Action="status")
 $ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot
 $base=Join-Path $env:LOCALAPPDATA 'FZOR-Gate07'
@@ -24,6 +24,8 @@ if ($Action -eq 'install'){
  if(!$LASTEXITCODE){Write-Host (Join-Path $state 'device.public.json')}
 } elseif ($Action -eq 'panel'){
  & $py -B .\app\control_panel.py --state $state --config $config
+} elseif ($Action -eq 'console'){
+ & $py -I -B .\app\fzor.py --app (Join-Path $PSScriptRoot 'app') --config $config
 } elseif ($Action -eq 'status'){
  & $py -B .\app\network_view.py --config $config
 } else {

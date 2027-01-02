@@ -38,6 +38,15 @@ class Pilot(unittest.IsolatedAsyncioTestCase):
         for c in self.clients:
             await asyncio.to_thread(c.call,'/v1/telemetry',dict(contract=CONTRACT,logical_cpus=2,cpu_millicores=1000,slots=1,memory_mib=512))
         self.assertEqual((await asyncio.to_thread(network_view.fetch,self.c))['workers_online'],2)
+        # Both mTLS clients must see the same server and aggregate totals via the installed command.
+        for profile in ("0", "1"):
+            cli = [sys.executable, "-I", "-B", str(Path(__file__).parent / "app" / "fzor.py"),
+                   "status", "--json", "--app", str(Path(__file__).parent / "app"),
+                   "--config", str(self.root / profile / "node.json")]
+            raw = await asyncio.to_thread(subprocess.check_output, cli, timeout=20)
+            stats = loads(raw)
+            self.assertEqual(stats["network"],hashlib.sha256(unb(self.net.public)).hexdigest())
+            self.assertEqual((stats["workers_online"],stats["reported_active_slots"]),(2,2))
         cid=self.net.create('r',dict(op=OPS[0],params=dict(limit=1000000,chunk=125000),public_confirmed=True,request_id=secrets.token_hex(16)))['id']
         for _ in range(4):
             self.assertEqual(await asyncio.gather(*(asyncio.to_thread(worker.step,c) for c in self.clients)),['committed']*2)

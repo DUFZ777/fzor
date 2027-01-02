@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.0-preview.2 · Terminal console · 2 January 2027
+
+- Add a standalone command for an installed coordinator, paired devices and temporary rounds. Check signed freshness, show a common network fingerprint and separate idle workers from unknown data.
+- Support an explicit one-fragment check on the standard host. Verify its signed result and distinguish cache reuse. Only the local administrator can start, pause or restart the standard worker.
+- Recover a lost result acknowledgment with a fresh request nonce and the same lease. Limit retries and preserve the original error during cleanup.
+- Handle disconnects at the HTTP read deadline, wait for the first capacity report on new hosts and keep the verified tree clean when launching Python children.
+- Exercise the console through two mTLS profiles. Extend hosted Linux and Windows checks. The core contract, admission policy and private operator data remain unchanged.
+
 ## 0.8.0-preview.1 · Ubuntu volunteer rounds · 26 December 2026
 
 - Run an isolated, temporary round with a signed admission check, short sessions and a fixed set of public inputs. Self-service admission applies only to this preview.

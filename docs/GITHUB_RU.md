@@ -1,10 +1,12 @@
 # Выпуски FZOR на GitHub и Zenodo
 
-## Ubuntu 0.8.0-preview.1
+**[Консоль FZOR для Ubuntu и Windows](CONSOLE_RU.md)** · Команда `fzor` показывает сервер и исполнителей вашей сети. Для установленного ядра достаточно добавить один файл. Повторно устанавливать узел не нужно.
 
-[Выпуск на GitHub](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.1) · [Zenodo · 10.5281/zenodo.25667575](https://doi.org/10.5281/zenodo.25667575) · [Пошаговая инструкция](PREVIEW_08_RU.md) · [Результаты испытаний](../TEST_RESULTS.txt)
+## Ubuntu 0.8.0-preview.2
 
-Для пробного раунда скачайте [исходники](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_Source.zip) и [контрольную сумму](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_SHA256SUMS.txt). Проверьте и распакуйте архив по [инструкции](PREVIEW_08_RU.md#действующий-сервер). В папке `fzor` запустите `python3 -I -B verify_release.py`, затем `bash ubuntu-demo.sh --run`. Пилот 0.6/0.7 для этого теста не требуется. Скрипт не обновляет установленные службы.
+[Выпуск на GitHub](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.2) · [Zenodo · 10.5281/zenodo.25896029](https://doi.org/10.5281/zenodo.25896029) · [Пошаговая инструкция](PREVIEW_08_RU.md) · [Результаты испытаний](../TEST_RESULTS.txt)
+
+Для пробного раунда скачайте [исходники](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.2/FZOR_0.8.0_preview2_Source.zip) и [контрольную сумму](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.2/FZOR_0.8.0_preview2_SHA256SUMS.txt). Проверьте и распакуйте архив по [инструкции](PREVIEW_08_RU.md#действующий-сервер). В папке `fzor` запустите `python3 -I -B verify_release.py`, затем `bash ubuntu-demo.sh --run`. Пилот 0.6/0.7 для этого теста не требуется. Скрипт не обновляет установленные службы.
 
 ## Предыдущий выпуск · Network 0.7.0-alpha.2
 
@@ -66,7 +68,7 @@ if ($actual -ne $expected) { throw 'SHA-256 mismatch' }
 
 ## Как сослаться на работу
 
-- Для раунда Ubuntu выберите [версию 0.8.0-preview.1](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.1) · [Zenodo · 10.5281/zenodo.25667575](https://doi.org/10.5281/zenodo.25667575). Библиографическая запись находится в [CITATION.cff](../CITATION.cff).
+- Для раунда Ubuntu выберите [версию 0.8.0-preview.2](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.2) · [Zenodo · 10.5281/zenodo.25896029](https://doi.org/10.5281/zenodo.25896029). Библиографическая запись находится в [CITATION.cff](../CITATION.cff).
 - В исследовании с Network Alpha 2 используйте DOI [10.5281/zenodo.25501109](https://doi.org/10.5281/zenodo.25501109).
 - Если использовали базовое ядро Fix1, укажите также [10.5281/zenodo.25275619](https://doi.org/10.5281/zenodo.25275619).
 - При описании проекта в целом используйте [10.5281/zenodo.25275359](https://doi.org/10.5281/zenodo.25275359). Этот DOI ведёт к последней версии и со временем может открыть другой выпуск.

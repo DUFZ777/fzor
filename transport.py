@@ -42,6 +42,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         # Socket timeout alone can be evaded by drip-feeding bytes. Bound the total read.
         self.read_deadline=threading.Timer(REQUEST_READ_TIMEOUT,abort_socket,args=(self.connection,)); self.read_deadline.daemon=True; self.read_deadline.start()
         try: super().handle_one_request()
+        except (BrokenPipeError,ConnectionResetError): self.close_connection=True
         finally: self.read_deadline.cancel()
     def read_finished(self): self.read_deadline.cancel()
     def respond(self,status,data):
