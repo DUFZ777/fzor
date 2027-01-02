@@ -128,10 +128,12 @@ class ControlHTTPTests(unittest.TestCase):
             self.assertEqual(st,200);self.assertIn(b'My compute contribution',raw);self.assertIn(b'No signed snapshot',raw)
             body='action=save&percent=50&memory=4096&consent=yes'
             h={'Content-Type':'application/x-www-form-urlencoded'}
-            self.assertEqual(call('POST','/'+token,body,h)[0],403)
-            self.assertIsNone(f.saved)
-            self.assertEqual(call('POST','/'+token,body,{**h,'Origin':'https://evil.example'})[0],403)
-            self.assertEqual(call('POST','/'+token,body,{**h,'Origin':origin,'Host':'evil.example'})[0],403)
+            # Repeated rejected form posts must return 403 on Windows as well.
+            for _ in range(8):
+                for denied in (h, {**h,'Origin':'https://evil.example'},
+                               {**h,'Origin':origin,'Host':'evil.example'}):
+                    self.assertEqual(call('POST','/'+token,body,denied), (403, b'Forbidden'))
+                    self.assertIsNone(f.saved)
             self.assertEqual(call('POST','/'+token,body,{**h,'Origin':origin})[0],303)
             self.assertEqual(f.saved['slots'],6)
         finally:s.shutdown();s.server_close();t.join()

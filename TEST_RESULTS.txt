@@ -6,6 +6,8 @@ Local Linux, CPython 3.12.16, temporary loopback fixtures
   Thirteen tests cover the console and link behavior, including English
   output with LANGUAGE=ru, explicit Russian, unsigned or stale data handling
   and identical JSON for a fixed snapshot.
+- The local panel test checks 24 refused form submissions, unchanged
+  settings and a valid save. It exercises the Windows connection-close fix.
 - Database mode test passed separately.
 - Network development bundle passed 4 operator, 5 VPN planning, 5 admin,
   17 gateway and 44 bundled app tests. The last group overlaps the core tests.

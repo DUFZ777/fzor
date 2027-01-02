@@ -147,14 +147,36 @@ def make_control_server(manager,port=8791):
             if self.path=='/'+token: return self.respond(200,page(manager,manager.snapshot(),token,nonce))
             if self.path=='/'+token+'/stats': return self.respond(200,metric_rows(manager.snapshot()).encode('utf-8'))
             self.respond(404,b'Not found')
+        def refuse_form(self):
+            # Winsock can reset a connection closed with unread form bytes.
+            # Discard only a small, unambiguous length. Never parse refused data.
+            self.close_connection = True
+            sizes = self.headers.get_all('Content-Length', [])
+            if (len(sizes) == 1 and 'Transfer-Encoding' not in self.headers
+                    and 'Expect' not in self.headers and len(sizes[0]) <= 4
+                    and sizes[0].isascii() and sizes[0].isdigit()):
+                size = int(sizes[0])
+                if 0 < size <= 1024:
+                    previous = self.connection.gettimeout()
+                    try:
+                        self.connection.settimeout(0.25)
+                        self.rfile.read1(size)
+                    except OSError:
+                        pass
+                    finally:
+                        self.connection.settimeout(previous)
+            return self.respond(403, b'Forbidden')
+
         def do_POST(self):
             origin=f'http://127.0.0.1:{self.server.server_port}'
-            if not self.allowed() or self.path!='/'+token or self.headers.get('Origin')!=origin: return self.respond(403,b'Forbidden')
+            if not self.allowed() or self.path!='/'+token or self.headers.get('Origin')!=origin: return self.refuse_form()
             try:
                 if self.headers.get('Transfer-Encoding') or len(self.headers.get_all('Content-Length',[]))!=1 or self.headers.get_content_type()!='application/x-www-form-urlencoded': raise ValueError('invalid form')
                 n=int(self.headers['Content-Length'])
                 if not 0<n<=1024: raise ValueError('invalid form size')
-                d=urllib.parse.parse_qs(self.rfile.read(n).decode('ascii'),strict_parsing=True,max_num_fields=4)
+                raw = self.rfile.read(n)
+                if len(raw) != n: raise ValueError('incomplete form')
+                d=urllib.parse.parse_qs(raw.decode('ascii'),strict_parsing=True,max_num_fields=4)
                 if any(len(x)!=1 for x in d.values()): raise ValueError('invalid fields')
                 action=d['action'][0]
                 if action=='save' and set(d)=={'action','percent','memory','consent'}:

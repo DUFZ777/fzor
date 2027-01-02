@@ -2,6 +2,7 @@
 
 ## 0.8.0-preview.3 · English console and verified dependencies · 2 January 2027
 
+- The local panel now consumes bounded form bytes on refused requests to avoid intermittent Windows connection resets. Refused data never reaches the worker controls.
 - Fresh VMs wait up to two minutes for time synchronization before the first-node installer proceeds. Unknown clock states stop setup.
 - English output by default, Russian via `--lang ru`. The JSON schema and the wire protocol are unchanged.
 - Existing first nodes can switch consoles with checksum checks, a backup and a same-coordinator check.
