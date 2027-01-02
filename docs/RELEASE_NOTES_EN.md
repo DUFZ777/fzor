@@ -2,7 +2,7 @@
 
 ## Ubuntu 0.8.0-preview.1 · 26 December 2026
 
-[GitHub release](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.1) · [Russian operator guide](PREVIEW_08_RU.md) · [Test record](../TEST_RESULTS.txt)
+[GitHub release](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.1) · [Zenodo · 10.5281/zenodo.25667575](https://doi.org/10.5281/zenodo.25667575) · [Russian operator guide](PREVIEW_08_RU.md) · [Test record](../TEST_RESULTS.txt)
 
 Volunteers can join a temporary round with its URL and a shared public verification key. They choose an execution backend, allowed operations and a limit on the number of fragments. A coordinator checks each returned result against a CPU reference, issues signed receipts and reports aggregate activity. A short challenge tests compatibility. The device class is self-reported.
 
