@@ -7,7 +7,7 @@ import zipfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 NAME = 'FZOR_Network_development.zip'
-MODULES = """client compute_plan contribution_view control_panel coordinator local_pc
+MODULES = """client compute_plan contribution_view control_panel coordinator fzor local_pc
 network_view neural_registry personal protocol quota_guard verify_release
 windows_guard windows_init worker""".split()
 TESTS = ['test_fzor', 'test_multicore', 'test_neural_release']
