@@ -2,6 +2,7 @@
 
 ## 0.8.0-preview.3 · English console and verified dependencies · 2 January 2027
 
+- Fresh VMs wait up to two minutes for time synchronization before the first-node installer proceeds. Unknown clock states stop setup.
 - English output by default, Russian via `--lang ru`. The JSON schema and the wire protocol are unchanged.
 - Existing first nodes can switch consoles with checksum checks, a backup and a same-coordinator check.
 - New Linux gateway and Windows client installs check exact wheel hashes. The trial and development gateway use cryptography 51.0.1.
