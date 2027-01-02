@@ -28,7 +28,7 @@ install -d -m755 "$P" "$P/app"
 install -m644 enrollment.py gateway.py manage.py check_network.py check_admin.py requirements-linux.lock verify_environment.py "$P/"
 install -m644 app/*.py "$P/app/"
 /usr/bin/python3 -m venv "$P/venv"
-"$P/venv/bin/python" -m pip --isolated install --only-binary=:all: -r requirements-linux.lock
+"$P/venv/bin/python" -m pip --isolated install --only-binary=:all: --require-hashes -r requirements-linux.lock
 "$P/venv/bin/python" -m pip check
 "$P/venv/bin/python" -I -B "$P/verify_environment.py"
 useradd --system --user-group --no-create-home --shell /usr/sbin/nologin "$U"

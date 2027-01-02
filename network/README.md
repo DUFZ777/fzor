@@ -34,7 +34,7 @@ cd "$OUT/network"
 
 ## Test without installing services
 
-In the extracted network directory on Linux run the following as a regular user. The tests use loopback TCP 18793. Stop on any nonzero exit. The Linux lock pins versions only. It does not authenticate wheel bytes.
+In the extracted network directory on Linux run the following as a regular user. The tests use loopback TCP 18793. Stop on any nonzero exit. The development bundle pins package versions and wheel hashes for CPython 3.12 on Ubuntu x86-64 and standard CPython 3.14 on Windows x64. The archived Alpha 2 lock only pins versions. Existing environments do not change automatically.
 
 ```bash
 (
@@ -44,7 +44,7 @@ python3 -I -B verify_bundle.py
 V=$(mktemp -d)
 python3 -m venv "$V/lab"
 PY="$V/lab/bin/python"
-"$PY" -m pip --isolated install --only-binary=:all: -r requirements-linux.lock
+"$PY" -m pip --isolated install --only-binary=:all: --require-hashes -r requirements-linux.lock
 "$PY" -m pip check
 "$PY" -I -B verify_environment.py
 "$PY" -B check_admin.py
