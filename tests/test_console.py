@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import importlib.util
 import json
+import os
 import ssl
 import subprocess
 import sys
@@ -95,6 +96,65 @@ class Console(unittest.TestCase):
             self.assertIn("6 vCPU", fzor.render(s))
             for private in (user.id, user.public, user.config["private"], "127.0.0.1", '"own"'):
                 self.assertNotIn(private, p.stdout)
+
+    def text_cli(self, *args):
+        return subprocess.run(
+            [sys.executable, "-I", "-B", str(ROOT / "fzor.py"), *args],
+            check=False,
+            capture_output=True,
+            timeout=22,
+            encoding="utf-8",
+            env={**os.environ, "LANGUAGE": "ru"},
+        )
+
+    def test_english_default_and_russian_opt_in(self):
+        self.a.call("/v1/heartbeat", {"contract": wire.CONTRACT})
+        args = ["status", "--app", str(ROOT), "--config", str(self.d / self.a.id)]
+        en = self.text_cli(*args)
+        self.assertEqual(en.returncode, 0, en.stderr)
+        self.assertIn("Signature verified", en.stdout)
+        self.assertIn("1 online", en.stdout)
+        self.assertNotRegex(en.stdout, "[А-Яа-яЁё]")
+        self.assertEqual(en.stdout, self.text_cli("--lang=en", *args).stdout)
+        ru = self.text_cli(*args, "--lang", "ru")
+        self.assertEqual(ru.returncode, 0, ru.stderr)
+        self.assertIn("Подпись проверена", ru.stdout)
+        self.assertIn("1 онлайн", ru.stdout)
+        self.assertIn("unknown", en.stdout)
+        for out in (ru.stdout, en.stdout):
+            self.assertNotIn(self.a.config["private"], out)
+            self.assertNotIn(self.a.id, out)
+
+    def test_json_is_language_independent(self):
+        args = ["--app", ROOT, "--config", self.d / self.owner.id]
+        p, q = cli(*args), cli(*args, "--lang=ru")
+        self.assertEqual((p.returncode, q.returncode), (0, 0))
+        self.assertEqual(p.stdout, q.stdout)
+        self.assertEqual(json.loads(q.stdout), self.snapshot())
+
+    def test_help_failure_and_unsupported_language(self):
+        self.assertIn("display language", self.text_cli("--help").stdout)
+        self.assertIn("язык вывода", self.text_cli("--lang", "ru", "--help").stdout)
+        blocked = self.text_cli("restart", "--lang", "fr", "--yes")
+        self.assertEqual(blocked.returncode, 2)
+        args = ["status", "--config", str(self.d / "absent")]
+        self.assertIn("Missing FZOR profile", self.text_cli(*args).stderr)
+        self.assertIn("Нет профиля", self.text_cli("--lang=ru", *args).stderr)
+
+    def test_unverified_display_never_reports_zero(self):
+        path = self.d / self.a.id
+        wrong = {**self.a.config, "coordinator_public": wire.pub(wire.key_from(wire.new_key()))}
+        path.write_bytes(wire.canonical(wrong))
+        for args, message in (
+            ([], "Worker count unknown"),
+            (["--lang=ru"], "Число узлов неизвестно"),
+        ):
+            p = self.text_cli("status", "--config", str(path), "--app", str(ROOT), *args)
+            self.assertEqual(p.returncode, 1)
+            self.assertIn(message, p.stdout)
+            self.assertNotIn(wrong["private"], p.stdout + p.stderr)
+            self.assertNotIn("0 online", p.stdout)
+            self.assertNotIn("0 онлайн", p.stdout)
 
     def test_open_console_does_not_count_as_worker(self):
         network_view.fetch(self.a)
@@ -260,6 +320,8 @@ class Link(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(
                 (s["sessions"], s["workers_online"], s["verified_worker_fragments"]), (1, 1, 1)
             )
-            self.assertIn("0.8", fzor.render(s))
+            self.assertIn("Trial 0.8", fzor.render(s))
+            self.assertNotRegex(fzor.render(s), "[А-Яа-яЁё]")
+            self.assertIn("Пробный раунд 0.8", fzor.render(s, "ru"))
             await asyncio.to_thread(guest.leave)
             self.assertEqual(server.public_stats()["sessions"], 0)
