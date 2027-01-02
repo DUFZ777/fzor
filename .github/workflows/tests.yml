@@ -110,6 +110,10 @@ jobs:
           echo "978bf6ad81ac11b853c4103d9ef082ec58abedfabbc99991b5da0aff31ea2d07  $old" | sha256sum -c -
           cd "$out"
           sudo bash first-node.sh --confirm-new-isolated-node 2 1024
+          # Hosted VMs may allow group writes here. Model a root-owned
+          # production directory in this disposable job only.
+          sudo chmod go-w /usr/local/bin
+          sudo stat -c '%U %a %n' /usr/local /usr/local/bin
           sudo install -m 755 "$old" /usr/local/bin/fzor
           sudo bash update-console.sh --apply
           sudo bash update-console.sh --apply
