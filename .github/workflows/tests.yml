@@ -14,15 +14,40 @@ jobs:
       - run: /usr/bin/python3 pilot_demo.py
   windows-portable:
     runs-on: windows-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Isolate the Windows test dependencies
+        shell: pwsh
+        run: |
+          python -m venv "$env:RUNNER_TEMP\fz-venv"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          "$env:RUNNER_TEMP\fz-venv\Scripts" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - run: |
-          python -m pip install --only-binary=:all: "cryptography==51.0.1"
+          python -m pip install --only-binary=:all: "cryptography==51.0.1" "aiohttp==3.14.5"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip check
       - run: python -B -m unittest discover -s tests -p test_fzor.py -v
       - run: python -B -m unittest discover -s tests -p test_multicore.py -k ResourceTests -v
       - run: python -B -m unittest discover -s tests -p test_multicore.py -k ControlHTTPTests -v
+      - run: python -B -m unittest discover -s tests -p test_console.py -v
+      - run: python -B -m unittest discover -s tests -p test_trial.py -v
+      - run: python -B volunteer.py demo --run
+      - name: Native Windows Job Object and compute child
+        run: python -B windows_smoke.py --percent 10 --consent
+      - name: Two Windows participants over mutual TLS
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'fzor-windows'
+          python -I -B network/build_network.py $out
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Expand-Archive -LiteralPath (Join-Path $out 'FZOR_Network_development.zip') -DestinationPath $out
+          Set-Location (Join-Path $out 'network')
+          python -I -B verify_bundle.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -B check_network.py Pilot.test_real_children -v
   ubuntu-volunteer:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -48,6 +73,7 @@ jobs:
           "$py" -I -B network/verify_environment.py
           "$py" -B -m unittest discover -s tests -p test_trial.py -v
           "$py" -B -m unittest discover -s tests -p test_ubuntu_status.py -v
+          "$py" -B -m unittest discover -s tests -p test_console.py -v
           "$py" -B volunteer.py demo --run
           "$py" -B test_db_mode.py
           /usr/bin/python3 -I -B network/build_network.py "$out"
@@ -60,3 +86,32 @@ jobs:
           "$py" -B check_operator.py
           (cd app && "$py" -B verify_release.py && "$py" -B -m unittest discover -s tests)
           "$py" -I -B verify_bundle.py
+
+  installed-console:
+    # Only a fresh GitHub-hosted VM. No external servers, secrets, gateway or firewall changes.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    if: github.event_name == 'push'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install a disposable systemd node and exercise the operator CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends python3-cryptography
+          out=$(mktemp -d)
+          git archive --format=tar HEAD | tar -xf - -C "$out"
+          cd "$out"
+          sudo bash first-node.sh --confirm-new-isolated-node 2 1024
+          sudo install -m 755 fzor.py /usr/local/bin/fzor
+          sudo /usr/local/bin/fzor status
+          sudo /usr/local/bin/fzor status --json | /usr/bin/python3 -c 'import json,sys; s=json.load(sys.stdin); assert (s["workers_online"],s["reported_active_slots"])==(1,2)'
+          sudo /usr/local/bin/fzor check --yes
+          sudo /usr/local/bin/fzor pause --yes
+          sudo /usr/local/bin/fzor start --yes
+          sudo /usr/local/bin/fzor restart --yes
+          sudo systemctl is-active fzor06-coordinator fzor06-worker
+          sudo /usr/local/bin/fzor status
