@@ -9,7 +9,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Integrity check failed' }
 & py -3.14 -m venv .venv
 if ($LASTEXITCODE -ne 0) { throw 'Python venv failed' }
 if ((Read-Host 'Install cryptography from PyPI into local venv? Type yes') -ne 'yes') { throw 'Not authorized' }
-& .\.venv\Scripts\python.exe -m pip install --only-binary=:all: 'cryptography==51.0.1'
+& .\.venv\Scripts\python.exe -I -B -m pip --isolated install --only-binary=:all: --require-hashes -r .\network\requirements-windows.lock
 if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed' }
 & .\.venv\Scripts\python.exe -B -m unittest discover -s tests -p test_fzor.py -v
 if ($LASTEXITCODE -ne 0) { throw 'Test failed' }

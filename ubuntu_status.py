@@ -150,7 +150,35 @@ def project(data, now):
     return out
 
 
-def describe(s):
+def describe(s, lang="en"):
+    if lang == "en":
+        stamp = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(s["at"]))
+        print(f"FZOR   {stamp}")
+        print(
+            f"Workers online {s['workers_online']} / {s['workers_registered']}   busy {s['workers_busy']}   unknown CPU {s['workers_capacity_unknown']}"
+        )
+        if s["workers_online"] > s["workers_capacity_unknown"]:
+            print(f"Reported CPU limit {s['reported_cpu_millicores'] / 1000:g} vCPU")
+        else:
+            print("No current CPU data")
+        if s["workers_memory_reported"]:
+            print(
+                f"Reported slots {s['reported_active_slots']}   RAM {s['reported_memory_mib']} MiB from {s['workers_memory_reported']} workers"
+            )
+        else:
+            print("No current memory or configured slot data")
+        print(
+            f"Slots authorized online {s['online_slots_authorized']}   leases {s['live_leases']}   queued {s['ready_fragments']}"
+        )
+        print(
+            f"Verified {s['verified_worker_fragments']}   last 60 s {s['verified_fragments_last_60s']}   cache hits {s['cache_hits']}   failed attempts {s['failed_attempts']}"
+        )
+        for op, n in s["verified_units_last_60s_by_op"].items():
+            print(f"  {op}   {n} units in 60 s")
+        print(
+            "Counts refer to worker keys. Reported limits describe settings. Throughput depends on the task."
+        )
+        return
     stamp = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(s["at"]))
     print(f"FZOR   {stamp}")
     print(
@@ -179,7 +207,9 @@ def describe(s):
     )
     for op, n in s["verified_units_last_60s_by_op"].items():
         print(f"  {op}   {n} единиц за минуту")
-    print("Считаются учётные записи исполнителей. Лимиты отражают настройки. Скорость зависит от задачи.")
+    print(
+        "Считаются учётные записи исполнителей. Лимиты отражают настройки. Скорость зависит от задачи."
+    )
 
 
 def main():
@@ -187,6 +217,7 @@ def main():
     parser.add_argument(
         "--public", action="store_true", help="Only allowlisted aggregate JSON on stdout"
     )
+    parser.add_argument("--lang", choices=("en", "ru"), default="en")
     args = parser.parse_args()
     verdict = None
     if not args.public:
@@ -194,15 +225,23 @@ def main():
         verdict = classify(status)
         for key, value in status.items():
             print(f"{key:<22} {value}")
-        print(f"Проверка служб        {verdict}")
+        print(
+            f"Проверка служб        {verdict}"
+            if args.lang == "ru"
+            else f"Service check          {verdict}"
+        )
     try:
         snapshot = project(read_signed(), int(time.time()))
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
-        sys.exit("Нет подтверждённой свежей сводки. Число участников неизвестно.")
+        sys.exit(
+            "Нет подтверждённой свежей сводки. Число участников неизвестно."
+            if args.lang == "ru"
+            else "No fresh signed snapshot. Worker count unknown."
+        )
     if args.public:
         print(json.dumps(snapshot, sort_keys=True))
     else:
-        describe(snapshot)
+        describe(snapshot, args.lang)
         if verdict.startswith("REVIEW"):
             sys.exit(2)
 

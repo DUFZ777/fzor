@@ -1,34 +1,22 @@
-FZOR 0.8.0-preview.2 | Terminal console | 2 January 2027
-Source base c0daa1f6a8300dca5635c852ca29860a2ecbaa9d plus the changes in this tag.
-Reproduce on the tagged source. The root SHA256SUMS covers the tracked files.
+FZOR 0.8.0-preview.3 | English console and dependency checks | 2 January 2027
+Source base 47549ae9355bbcc9a762d6512b524c23edb379eb plus the changes in this tag.
 
-Local Linux, Python 3.12.16, temporary loopback fixtures
-- Original branch baseline, 146 tests passed. Two deadline tests logged a
-  BrokenPipeError. A lost submit response left the client without its receipt.
-- Updated core discovery with the trial dependencies, 155 passed, including
-  nine console and link tests. The deadline traces disappeared.
-- Separate database permissions test, 1 passed.
-- Development Network bundle, 4 operator + 5 VPN plan + 5 admin + 17 network
-  + 44 app tests passed. The app suite overlaps the core suite.
-- Two client certificates saw the same coordinator fingerprint and two workers.
-  Eight receipts, four per client, 78,498 primes through one million.
-- A socket closed after commit. A fresh signed retry returned the same receipt.
-  One commit and one credit. Two consecutive lost ACKs were also simulated.
-- Five worker processes over localhost HTTPS. Killing a worker after claim
-  returned its fragment to another worker after a short test lease.
-  Default leases are still 45 seconds. No WAN performance inference.
-- The disposable round produced 116 distinct fragments, 58 per client,
-  and no remaining session. Both Python and mixed Python/OpenCL CPU runs.
-  Variance 13460581959/64000000. Prime count 78498. Monte Carlo 101/32.
-- TLS 1.3 loopback proxy accepted the test CA and rejected an untrusted
-  certificate. Three runs with five simultaneous clients each produced
-  116 different fragments and zero failed attempts per run.
-- Separate CLI processes verified opt-in, eight receipts and clean foreground
-  Ctrl+C shutdown. The listening socket closed. No paid services were used.
+Local Linux, CPython 3.12.16, temporary loopback fixtures
+- Core test discovery passed 159 tests with the updated Linux lock.
+  Thirteen tests cover the console and link behavior, including English
+  output with LANGUAGE=ru, explicit Russian, unsigned or stale data handling
+  and identical JSON for a fixed snapshot.
+- Database mode test passed separately.
+- Network development bundle passed 4 operator, 5 VPN planning, 5 admin,
+  17 gateway and 44 bundled app tests. The last group overlaps the core tests.
+  Two local certificates, eight receipts, 78,498 primes through one million.
+- The trial and gateway Linux locks match. A clean offline install from
+  13 wheels passed pip --require-hashes, pip check and verify_environment.
+- Resolved all three Windows CPython 3.14 x64 client wheels with hash checks
+  using pip cross-platform download. This does not execute the Windows client.
 
-Runner results for this revision are recorded separately by GitHub Actions
-https://github.com/DUFZ777/fzor/actions
-See .github/workflows/tests.yml for exact commands. Only successful runs
-for the relevant commit count. Hosted Windows is not Windows 10/11 hardware.
-These tests do not establish the health of the founder's live server, two
-physical hosts connected across the Internet, GPU support or cost savings.
+Hosted results for each commit are recorded at https://github.com/DUFZ777/fzor/actions
+See .github/workflows/tests.yml for exact commands. Check the actual run
+before counting a hosted result. Hosted Windows differs from Windows 10/11.
+These checks do not certify a production host, public ingress or a physical
+second device. Existing OS packages and environments require separate maintenance.

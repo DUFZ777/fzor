@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "Please cite FZOR and specify the release used in your experiments."
 type: software
-version: "0.8.0-preview.2"
+version: "0.8.0-preview.3"
 date-released: 2027-01-02
-url: "https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.2"
-doi: "10.5281/zenodo.25896029"
+url: "https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.3"
+doi: "10.5281/zenodo.25896575"
 title: "FZOR — Open Reasoning: Verifiable Volunteer Computing for Bounded Numerical Tasks"
 authors:
   - name: "DU"

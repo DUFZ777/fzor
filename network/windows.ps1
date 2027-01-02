@@ -1,4 +1,4 @@
-param([ValidateSet("install","join","panel","status","receipts","console")][string]$Action="status")
+param([ValidateSet("install","join","panel","status","receipts","console")][string]$Action="status", [ValidateSet("en","ru")][string]$Lang="en")
 $ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot
 $base=Join-Path $env:LOCALAPPDATA 'FZOR-Gate07'
@@ -15,7 +15,10 @@ if ($Action -eq 'install'){
  if($LASTEXITCODE){throw 'ACL setup failed'}
  & py -3.14 -m venv (Join-Path $base 'venv')
  if($LASTEXITCODE){throw 'venv failed'}
- & $py -m pip --isolated install --only-binary=:all: cryptography==50.0.0
+ & $py -I -B -m pip --isolated install --only-binary=:all: --require-hashes -r .\requirements-windows.lock
+ if($LASTEXITCODE){throw 'Dependency installation failed'}
+ & $py -I -B -m pip check
+ if($LASTEXITCODE){throw 'Dependency check failed'}
 } elseif ($Action -eq 'join'){
  $file=Read-Host 'Full path to gateway public JSON'
  $sha=Read-Host 'Verified gateway SHA256'
@@ -25,7 +28,7 @@ if ($Action -eq 'install'){
 } elseif ($Action -eq 'panel'){
  & $py -B .\app\control_panel.py --state $state --config $config
 } elseif ($Action -eq 'console'){
- & $py -I -B .\app\fzor.py --app (Join-Path $PSScriptRoot 'app') --config $config
+ & $py -I -B .\app\fzor.py --lang $Lang --app (Join-Path $PSScriptRoot 'app') --config $config
 } elseif ($Action -eq 'status'){
  & $py -B .\app\network_view.py --config $config
 } else {

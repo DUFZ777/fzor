@@ -13,7 +13,7 @@ windows_guard windows_init worker""".split()
 TESTS = ['test_fzor', 'test_multicore', 'test_neural_release']
 NETWORK = """README.md START_RU.md check_admin.py check_network.py check_vpn_plan.py
 check_operator.py check_stage.py accept_pair.py enrollment.py gateway.py install.sh
-manage.py preflight.sh requirements-linux.lock requirements.txt verify_environment.py
+manage.py preflight.sh requirements-linux.lock requirements-windows.lock requirements.txt verify_environment.py
 vpn-stage.sh vpn_plan.py windows.ps1 fzor-gate07.service""".split()
 
 

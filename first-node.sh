@@ -9,7 +9,19 @@ slots=${2:-6}; memory=${3:-4096}
 P=/opt/fzor-06; C=/var/lib/fzor06-coordinator; W=/var/lib/fzor06-worker; R=/var/lib/fzor06-requester
 CU=fzor06-coordinator; WU=fzor06-worker; RU=fzor06-requester
 systemctl --version | head -1
-[[ "$(timedatectl show -p NTPSynchronized --value)" == yes ]] || { echo 'Clock not synchronized'; exit 1; }
+# A new VM can boot before the time service reports its first sync.
+# Keep the time requirement and do not touch any service until it is met.
+deadline=$((SECONDS+120))
+while :; do
+  synced=$(timeout 5s timedatectl show -p NTPSynchronized --value) || { echo 'Clock status unavailable'; exit 1; }
+  case "$synced" in
+    yes) break ;;
+    no) if (( SECONDS >= deadline )); then echo 'Clock not synchronized after 120 s. Check timedatectl status.'; exit 1; fi ;;
+    *) echo 'Unknown clock state'; exit 1 ;;
+  esac
+  if [[ -z ${waiting_for_time:-} ]]; then echo 'Waiting up to 120 s for clock synchronization'; waiting_for_time=1; fi
+  sleep 2
+done
 /usr/bin/python3 -B verify_release.py
 /usr/bin/python3 -B - "$slots" "$memory" <<'PY'
 import os,sys,socket

@@ -12,7 +12,7 @@ import sys
 import time
 from pathlib import Path
 
-VERSION = "0.8.0-preview.2"
+VERSION = "0.8.0-preview.3"
 HERE = Path(__file__).resolve().parent
 HOST = Path("/opt/fzor-06")
 REQUESTER = Path("/var/lib/fzor06-requester/node.json")
@@ -85,59 +85,104 @@ def project(data, pin, now, trial=False):
     return out
 
 
-def render(s):
+def pick(lang, en, ru):
+    return ru if lang == "ru" else en
+
+
+def render(s, lang="en"):
+    """Localize the view only. Both languages use the same verified snapshot."""
+
+    def t(en, ru):
+        return pick(lang, en, ru)
+
     trial = s["scope"] == "trial"
-    mode = "Пробный раунд 0.8" if trial else "Сеть 0.6 / 0.7"
-    ts = time.strftime("%d.%m.%Y %H:%M:%S UTC", time.gmtime(s["at"]))
+    mode = (
+        t("Trial 0.8", "Пробный раунд 0.8") if trial else t("Network 0.6 / 0.7", "Сеть 0.6 / 0.7")
+    )
+    ts = time.strftime(t("%Y-%m-%d", "%d.%m.%Y") + " %H:%M:%S UTC", time.gmtime(s["at"]))
+    online, busy = s["workers_online"], s["workers_busy"]
     lines = [
         f"FZOR    Open Reasoning     {mode}     {s['network'][:16]}",
-        f"Сервер сети   НА СВЯЗИ     Подпись проверена     {ts}",
+        t(
+            "Coordinator   ONLINE     Signature verified",
+            "Координатор   НА СВЯЗИ   Подпись проверена",
+        )
+        + f"     {ts}",
         "",
-        (
-            f"Исполнители   {s['workers_online']} онлайн   {s['workers_busy']} заняты   "
-            f"{s['workers_online'] - s['workers_busy']} без активной аренды"
+        t(
+            f"Workers       {online} online   {busy} busy   {online - busy} without a lease",
+            f"Исполнители   {online} онлайн   {busy} заняты   {online - busy} без активной аренды",
         ),
     ]
+    total = s["verified_worker_fragments"]
     if trial:
         d = s["declared"]
+        remaining = s["expires"] - s["at"]
         lines += [
-            (
-                f"Сеансы        {s['sessions']} из {s['session_limit']}   "
-                f"до конца раунда {s['expires'] - s['at']} с на момент снимка"
+            t(
+                f"Sessions      {s['sessions']} / {s['session_limit']}   {remaining} s left at snapshot time",
+                f"Сеансы        {s['sessions']} из {s['session_limit']}   до конца раунда {remaining} с на момент снимка",
             ),
-            (
-                f"Заявлено      Python {d['python']}   OpenCL CPU {d['cpu']}   "
-                f"GPU {d['gpu']}   ускорители {d['accelerator']}"
+            t("Declared      ", "Заявлено      ")
+            + f"Python {d['python']}   OpenCL CPU {d['cpu']}   GPU {d['gpu']}   "
+            + t("other accelerators", "другие ускорители")
+            + f" {d['accelerator']}",
+            t(
+                f"Verified      {total} / {s['total_fragments']} fragments",
+                f"Проверено     {total} из {s['total_fragments']} фрагментов",
             ),
-            f"Готово        {s['verified_worker_fragments']} из {s['total_fragments']}",
         ]
     else:
-        cpus = s["workers_online"] - s["workers_capacity_unknown"]
-        cpu = f"{s['reported_cpu_millicores'] / 1000:g} vCPU" if cpus else "нет данных"
-        ram = f"{s['reported_memory_mib']} МиБ" if s["workers_memory_reported"] else "нет данных"
-        slots = s["reported_active_slots"] if s["workers_memory_reported"] else "н/д"
+        cpus = online - s["workers_capacity_unknown"]
+        mem = s["workers_memory_reported"]
+        unknown = t("unknown", "нет данных")
+        cpu = f"{s['reported_cpu_millicores'] / 1000:g} vCPU" if cpus else unknown
+        ram = (str(s["reported_memory_mib"]) + t(" MiB", " МиБ")) if mem else unknown
+        slots = s["reported_active_slots"] if mem else t("n/a", "н/д")
+        authorized = s["online_slots_authorized"]
+        reg = s["workers_registered"]
+        hits = s["cache_hits"]
         lines += [
-            (
-                f"Регистрация   {s['workers_registered']} исполнителей   "
-                f"слоты {slots} из {s['online_slots_authorized']} разрешённых онлайн"
+            t(
+                f"Registered    {reg}   Slots reported / authorized online   {slots} / {authorized}",
+                f"Регистрация   {reg}   Слоты заявлено / разрешено онлайн   {slots} / {authorized}",
             ),
-            f"Лимиты        CPU {cpu} ({cpus} узл.)   RAM {ram} ({s['workers_memory_reported']} узл.)",
-            f"Проверено     {s['verified_worker_fragments']} всего   из кэша {s['cache_hits']}",
+            t(
+                f"Limits        CPU {cpu} (reports {cpus})   RAM {ram} (reports {mem})",
+                f"Лимиты        CPU {cpu} ({cpus} узл.)   RAM {ram} ({mem} узл.)",
+            ),
+            t(
+                f"Verified      {total} fragments   Cache hits {hits}",
+                f"Проверено     {total} фрагментов   Попаданий в кэш {hits}",
+            ),
         ]
+    ready, leased = s["ready_fragments"], s["live_leases"]
+    recent, failed = s["verified_fragments_last_60s"], s["failed_attempts"]
     lines += [
-        f"Задания       {s['ready_fragments']} в очереди   {s['live_leases']} активных аренд",
-        (
-            f"За минуту     {s['verified_fragments_last_60s']} подтверждено   "
-            f"неудачных попыток за всё время {s['failed_attempts']}"
+        t(
+            f"Work          {ready} queued   {leased} active leases",
+            f"Задания       {ready} в очереди   {leased} активных аренд",
+        ),
+        t(
+            f"Last 60 s     {recent} verified   Failed attempts (all time) {failed}",
+            f"За минуту     {recent} подтверждено   Неудачных попыток за всё время {failed}",
         ),
     ]
     for op in OPS:
         if op in s["units_60s"]:
-            lines.append(f"              {op}   {s['units_60s'][op]} ед. за минуту")
+            lines.append(
+                f"              {op}   {s['units_60s'][op]}" + t(" units in 60 s", " ед. за минуту")
+            )
     lines += [
         "",
-        "Онлайн = ключи исполнителей с активностью за 35 с.",
-        "Сервер отдельно к числу машин не прибавляется. Один ПК может иметь несколько ключей.",
+        t(
+            "Online counts worker keys active in the last 35 s. A PC may have several keys.",
+            "Онлайн = ключи исполнителей с активностью за 35 с. У ПК бывает несколько ключей.",
+        ),
+        t(
+            "The coordinator does not add an extra worker.",
+            "Координатор отдельно к числу исполнителей не прибавляется.",
+        ),
     ]
     return "\n".join(lines)
 
@@ -188,10 +233,16 @@ def unit(name):
     return state if state in ("active", "inactive", "failed", "activating", "deactivating") else "?"
 
 
-def change(action):
+def change(action, lang="en"):
     # Only the standard local system worker. Never pass a user-supplied unit to systemctl.
     if unit("fzor06-coordinator.service") != "active":
-        sys.exit("Координатор недоступен. Команда отменена.")
+        sys.exit(
+            pick(
+                lang,
+                "Coordinator unavailable. Action cancelled.",
+                "Координатор недоступен. Команда отменена.",
+            )
+        )
     if action != "start":
         raw = subprocess.check_output(
             ["/usr/bin/python3", "-I", "-B", str(Path(__file__).resolve()), "status", "--json"],
@@ -199,12 +250,30 @@ def change(action):
         )
         snap = json.loads(raw)
         if any(snap[k] for k in ("leased_fragments", "verifying_fragments", "ready_fragments")):
-            sys.exit("В сети есть работа. Дождитесь завершения и повторите команду.")
+            sys.exit(
+                pick(
+                    lang,
+                    "Work is pending. Wait for it to finish and try again.",
+                    "В сети есть работа. Дождитесь завершения и повторите команду.",
+                )
+            )
     subprocess.run(["/usr/bin/systemctl", ACTIONS[action], LOCAL], check=True, timeout=40)
     expected = "inactive" if action == "pause" else "active"
     if unit(LOCAL) != expected:
-        sys.exit("Состояние локальной службы требует проверки.")
-    print(f"{LOCAL}   {expected}. Присутствие в сети обновляется в течение 35 с. Проверьте fzor.")
+        sys.exit(
+            pick(
+                lang,
+                "Check the local worker service.",
+                "Состояние локальной службы требует проверки.",
+            )
+        )
+    print(
+        pick(
+            lang,
+            f"{LOCAL}   {expected}. Presence updates within 35 s. Run fzor to check.",
+            f"{LOCAL}   {expected}. Присутствие в сети обновляется в течение 35 с. Проверьте fzor.",
+        )
+    )
 
 
 def host_user():
@@ -236,7 +305,13 @@ def participant(args):
         app = HERE
     config = (args.config or base / "device/node.json").resolve()
     if not config.is_file() or not (app / "network_view.py").is_file():
-        sys.exit("Нет профиля FZOR. Укажите --config и --app или адрес и ключ раунда.")
+        sys.exit(
+            pick(
+                args.lang,
+                "Missing FZOR profile. Provide --config and --app or a trial URL and pin.",
+                "Нет профиля FZOR. Укажите --config и --app или адрес и ключ раунда.",
+            )
+        )
     if (
         not args.config
         and python.is_file()
@@ -248,43 +323,106 @@ def participant(args):
     return app, config
 
 
-def main():
+def language():
+    # Resolve before --help independently of the OS language.
+    pre = argparse.ArgumentParser(prog="fzor", add_help=False, allow_abbrev=False)
+    pre.add_argument("--lang", choices=("en", "ru"), default="en")
+    return pre.parse_known_args()[0].lang
+
+
+def main(lang=None):
     sys.dont_write_bytecode = True
     if os.name == "nt" and not sys.stdout.isatty():
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description=__doc__, prog="fzor", allow_abbrev=False)
+    lang = lang or language()
+
+    def t(en, ru):
+        return pick(lang, en, ru)
+
+    parser = argparse.ArgumentParser(
+        description=t(__doc__, "Консоль FZOR для просмотра подписанных сводок сети."),
+        prog="fzor",
+        allow_abbrev=False,
+    )
+    parser.add_argument(
+        "--lang",
+        choices=("en", "ru"),
+        default="en",
+        help=t("display language (default: en)", "язык вывода (по умолчанию en)"),
+    )
     parser.add_argument(
         "command", nargs="?", choices=("watch", "status", "check", "panel", *ACTIONS)
     )
     parser.add_argument("--version", action="version", version=VERSION)
-    parser.add_argument("--json", action="store_true", help="one allowlisted snapshot")
     parser.add_argument(
-        "--yes", action="store_true", help="confirm a worker action or one small check"
+        "--json",
+        action="store_true",
+        help=t("one allowlisted snapshot", "один снимок с разрешёнными полями"),
     )
-    parser.add_argument("--config", type=Path, help="existing node.json")
-    parser.add_argument("--app", type=Path, help="trusted installed app directory")
-    parser.add_argument("--url", help="temporary trial URL")
-    parser.add_argument("--pin", help="trusted trial public key")
+    parser.add_argument(
+        "--yes",
+        action="store_true",
+        help=t(
+            "confirm a worker action or one small check",
+            "подтвердить действие с исполнителем или одну проверку",
+        ),
+    )
+    parser.add_argument(
+        "--config", type=Path, help=t("existing node.json", "существующий node.json")
+    )
+    parser.add_argument(
+        "--app",
+        type=Path,
+        help=t("trusted installed app directory", "каталог установленного приложения"),
+    )
+    parser.add_argument("--url", help=t("temporary trial URL", "адрес временного раунда"))
+    parser.add_argument(
+        "--pin", help=t("trusted trial public key", "доверенный публичный ключ раунда")
+    )
     args = parser.parse_args()
     command = args.command or ("watch" if sys.stdout.isatty() and not args.json else "status")
     if args.json and command != "status":
-        parser.error("--json requires status")
+        parser.error(t("--json requires status", "--json работает с командой status"))
     root = os.name == "posix" and os.geteuid() == 0
     if root and (args.app or args.config or args.pin or args.url or command == "panel"):
-        parser.error("Профиль участника и раунд запускаются от обычного пользователя.")
+        parser.error(
+            pick(
+                lang,
+                "Run participant profiles and trials as an unprivileged user.",
+                "Профиль участника и раунд запускаются от обычного пользователя.",
+            )
+        )
     if (command in ACTIONS or command == "check") and (not args.yes or not root):
-        parser.error("Только на первом узле через sudo. Подтвердите действие флагом --yes.")
+        parser.error(
+            pick(
+                lang,
+                "Use sudo on the first node and confirm the action with --yes.",
+                "Только на первом узле через sudo. Подтвердите действие флагом --yes.",
+            )
+        )
     if root:
         if not (HOST / "network_view.py").is_file() or not REQUESTER.is_file():
-            sys.exit("Не найден установленный узел FZOR 0.6. Не запускайте повторную установку.")
+            sys.exit(
+                pick(
+                    lang,
+                    "FZOR 0.6 node not found. Check the existing installation before running setup again.",
+                    "Не найден установленный узел FZOR 0.6. Не запускайте повторную установку.",
+                )
+            )
         if command in ACTIONS:
-            return change(command)
+            return change(command, lang)
         host_user()
         app, config = HOST, REQUESTER
     elif args.url is not None or args.pin is not None:
         if not (args.url and args.pin) or args.config or command == "panel":
-            parser.error("Для раунда нужны только --url и --pin.")
+            parser.error(
+                pick(
+                    lang,
+                    "A trial requires --url and --pin and cannot use a profile or the panel.",
+                    "Для раунда нужны только --url и --pin.",
+                )
+            )
         sys.path.insert(0, str(args.app.resolve() if args.app else HERE))
         from volunteer import Remote
 
@@ -305,7 +443,13 @@ def main():
             from control_panel import Manager, serve
 
             if config.name != "node.json":
-                sys.exit("Для локального управления укажите установленный node.json.")
+                sys.exit(
+                    pick(
+                        lang,
+                        "Select the installed node.json to use local controls.",
+                        "Для локального управления укажите установленный node.json.",
+                    )
+                )
             return serve(Manager(config, config.parent), port=0)
 
         def read():
@@ -316,23 +460,55 @@ def main():
         if not snap["workers_online"] or any(
             snap[k] for k in ("leased_fragments", "verifying_fragments", "ready_fragments")
         ):
-            sys.exit("Для проверки нужна свободная сеть с исполнителем онлайн.")
+            sys.exit(
+                pick(
+                    lang,
+                    "The check requires an idle network with an online worker.",
+                    "Для проверки нужна свободная сеть с исполнителем онлайн.",
+                )
+            )
         src, limit, value = probe(client)
-        print(f"Проверено по подписи и локально. Простых до {limit} = {value}.")
+        print(
+            pick(
+                lang,
+                f"Signature and local result verified. Primes up to {limit} = {value}.",
+                f"Проверено по подписи и локально. Простых до {limit} = {value}.",
+            )
+        )
         if src != "exact":
-            sys.exit("Ответ из кэша. Новое вычисление не проверено. Повторите fzor check --yes.")
-        print("Получен новый результат исполнителя, без кэша.")
+            sys.exit(
+                pick(
+                    lang,
+                    "Cache hit. No fresh computation verified. Run fzor check --yes again.",
+                    "Ответ из кэша. Новое вычисление не проверено. Повторите fzor check --yes.",
+                )
+            )
+        print(
+            pick(
+                lang,
+                "Fresh result from a worker. No cache hit.",
+                "Получен новый результат исполнителя, без кэша.",
+            )
+        )
         return
     while True:
         try:
             s = read()
-            body = json.dumps(s, sort_keys=True) if args.json else render(s)
+            body = json.dumps(s, sort_keys=True) if args.json else render(s, lang)
             success = True
         except Exception as exc:
             body = (
-                "FZOR   НЕТ СВЕЖЕЙ ПОДПИСАННОЙ СВОДКИ   "
+                pick(
+                    lang,
+                    "FZOR   NO FRESH SIGNED SNAPSHOT   ",
+                    "FZOR   НЕТ СВЕЖЕЙ ПОДПИСАННОЙ СВОДКИ   ",
+                )
                 + type(exc).__name__
-                + "\nЧисло узлов неизвестно. Проверьте часы, соединение и профиль."
+                + pick(
+                    lang,
+                    "\nWorker count unknown. Check the clock, connection and profile.",
+                    "\nЧисло узлов неизвестно. Проверьте часы, соединение и профиль.",
+                )
             )
             success = False
         if command == "watch" and sys.stdout.isatty() and os.name == "posix":
@@ -340,28 +516,65 @@ def main():
         print(body, file=sys.stdout if success or not args.json else sys.stderr, flush=True)
         if root and not args.json:
             try:
+                worker, gateway = unit(LOCAL), unit("fzor-gate07.service")
                 print(
-                    f"Локальные службы   worker {unit(LOCAL)}   шлюз 0.7 {unit('fzor-gate07.service')}"
+                    t(
+                        f"Local units   Worker {worker}   Gateway 0.7 {gateway}",
+                        f"Локальные службы   worker {worker}   шлюз 0.7 {gateway}",
+                    )
                 )
+                if gateway == "inactive":
+                    print(
+                        t(
+                            "Gateway 0.7 is stopped. External access through this service is off.",
+                            "Шлюз 0.7 остановлен. Внешний доступ через эту службу выключен.",
+                        )
+                    )
             except (OSError, subprocess.SubprocessError):
-                print("Нет данных systemd.")
-            print("Управление   fzor start | pause | restart | check   с флагом --yes")
+                print(pick(lang, "systemd status unavailable.", "Нет данных systemd."))
+            print(
+                pick(
+                    lang,
+                    "Controls      fzor start | pause | restart | check   with --yes",
+                    "Управление   fzor start | pause | restart | check   с флагом --yes",
+                )
+            )
         if not root and not args.json and not args.url:
-            print("Личная панель ресурсов   fzor panel   (отдельный локальный исполнитель)")
+            print(
+                pick(
+                    lang,
+                    "Local worker controls   fzor panel   (separate personal worker)",
+                    "Личная панель ресурсов   fzor panel   (отдельный локальный исполнитель)",
+                )
+            )
         if command != "watch":
             return 0 if success else 1
-        print("Обновление через 5 с. Выход Ctrl+C. Вычисления продолжатся.", flush=True)
+        print(
+            pick(
+                lang,
+                "Refresh in 5 s. Press Ctrl+C to exit. Computing will continue.",
+                "Обновление через 5 с. Выход Ctrl+C. Вычисления продолжатся.",
+            ),
+            flush=True,
+        )
         time.sleep(5)
 
 
 if __name__ == "__main__":
+    os.environ["LANGUAGE"] = "en"
+    lang = language()
+    os.environ["LANGUAGE"] = lang
     try:
-        sys.exit(main())
+        sys.exit(main(lang))
     except KeyboardInterrupt:
         sys.exit(130)
     except Exception as exc:
         sys.exit(
             "FZOR: "
             + type(exc).__name__
-            + ". Проверьте установку, сеть, профиль и время. При проверке задача могла остаться в очереди."
+            + pick(
+                lang,
+                ". Check installation, network, profile and clock. A check may have left work queued.",
+                ". Проверьте установку, сеть, профиль и время. При проверке задача могла остаться в очереди.",
+            )
         )
