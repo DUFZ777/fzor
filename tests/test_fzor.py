@@ -51,7 +51,12 @@ class WindowsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             f=Path(d)/'public'; f.write_bytes(b'example'); self.assertEqual(checked(f,hashlib.sha256(b'example').hexdigest()),b'example')
             with self.assertRaises(ValueError): checked(f,'0'*64)
-    def test_no_data_page(self): self.assertIn('Не означает ноль участников',page(None).decode())
+    def test_no_data_page(self):
+        self.assertIn('lang="en"', page(None).decode())
+        self.assertIn("workers is unknown", page(None).decode())
+        self.assertIn('Не означает ноль участников', page(None,lang="ru").decode())
+        with self.assertRaises(ValueError):
+            page(None,lang='other')
 
 class LocalLabTests(unittest.TestCase):
     @unittest.skipIf(os.name=='nt','Linux integration only; native Windows lab is an explicit manual check')
