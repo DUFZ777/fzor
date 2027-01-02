@@ -68,8 +68,8 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(target(cfg),target({**cfg,'private':'y'})); self.assertNotEqual(target(cfg),target({**cfg,'coordinator_public':'b'}))
     def test_cli_local_exact(self):
         f=Path(__file__).resolve().parents[1]/'route_compute.py'
-        r=subprocess.run([sys.executable,str(f),self.op,json.dumps(self.params)],check=True,capture_output=True,text=True)
+        r=subprocess.run([sys.executable,'-B',str(f),self.op,json.dumps(self.params)],check=True,capture_output=True,text=True)
         out=json.loads(r.stdout); self.assertEqual(out['route'],'local'); self.assertEqual(out['result']['population_variance']['numerator'],'13460581959')
     def test_cli_shared_requires_consent(self):
         f=Path(__file__).resolve().parents[1]/'route_compute.py'
-        r=subprocess.run([sys.executable,str(f),self.op,json.dumps(self.params),'--mode','shared'],capture_output=True); self.assertNotEqual(r.returncode,0)
+        r=subprocess.run([sys.executable,'-B',str(f),self.op,json.dumps(self.params),'--mode','shared'],capture_output=True); self.assertNotEqual(r.returncode,0)
