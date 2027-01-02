@@ -96,6 +96,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Install a disposable systemd node and exercise the operator CLI
         shell: bash
         run: |
@@ -104,9 +105,16 @@ jobs:
           sudo apt-get install -y --no-install-recommends python3-cryptography
           out=$(mktemp -d)
           git archive --format=tar HEAD | tar -xf - -C "$out"
+          old=$(mktemp)
+          git show 47549ae9355bbcc9a762d6512b524c23edb379eb:fzor.py > "$old"
+          echo "978bf6ad81ac11b853c4103d9ef082ec58abedfabbc99991b5da0aff31ea2d07  $old" | sha256sum -c -
           cd "$out"
           sudo bash first-node.sh --confirm-new-isolated-node 2 1024
-          sudo install -m 755 fzor.py /usr/local/bin/fzor
+          sudo install -m 755 "$old" /usr/local/bin/fzor
+          sudo bash update-console.sh --apply
+          sudo bash update-console.sh --apply
+          sudo /usr/local/bin/fzor status | grep 'Signature verified'
+          sudo /usr/local/bin/fzor --lang ru status | grep 'Подпись проверена'
           sudo /usr/local/bin/fzor status
           sudo /usr/local/bin/fzor status --json | /usr/bin/python3 -c 'import json,sys; s=json.load(sys.stdin); assert (s["workers_online"],s["reported_active_slots"])==(1,2)'
           sudo /usr/local/bin/fzor check --yes
