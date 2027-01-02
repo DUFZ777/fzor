@@ -1,6 +1,8 @@
-# FZOR 0.8.0-preview.1 на Ubuntu · предварительная версия
+# FZOR 0.8.0-preview.2 на Ubuntu · предварительная версия
 
-[Выпуск на GitHub](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.1) · [Zenodo · 10.5281/zenodo.25667575](https://doi.org/10.5281/zenodo.25667575) · [Исходники ZIP](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_Source.zip) · [SHA-256](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_SHA256SUMS.txt)
+**[Консоль FZOR для Ubuntu и Windows](CONSOLE_RU.md)** · Команда `fzor` показывает сервер и исполнителей вашей сети. Для установленного ядра достаточно добавить один файл. Повторно устанавливать узел не нужно.
+
+[Выпуск на GitHub](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.2) · [Zenodo · 10.5281/zenodo.25896029](https://doi.org/10.5281/zenodo.25896029) · [Исходники ZIP](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.2/FZOR_0.8.0_preview2_Source.zip) · [SHA-256](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.2/FZOR_0.8.0_preview2_SHA256SUMS.txt)
 
 [Проверить первый сервер](#действующий-сервер) · [Запустить пример](#первый-тест) · [Подключить исполнителя](#участие) · [Прочитать показатели](#показатели) · [Остановить](#остановка)
 
@@ -18,14 +20,14 @@
 
 ## Действующий сервер
 
-Работайте с проверенной отдельной распаковкой [исходников версии 0.8.0-preview.1](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_Source.zip) для Ubuntu 24.04 x86-64. Зафиксируйте коммит. Не используйте ZIP Network Alpha 2 для команд 0.8. Не распаковывайте исходники поверх `/opt/fzor-06` или `/opt/fzor-gate07`. Перед запуском с правами root сверьте хеш архива либо манифеста с доверенной копией. Проверка файлов по манифесту внутри ZIP сама по себе не подтверждает происхождение архива.
+Работайте с проверенной отдельной распаковкой [исходников версии 0.8.0-preview.2](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.2/FZOR_0.8.0_preview2_Source.zip) для Ubuntu 24.04 x86-64. Зафиксируйте коммит. Не используйте ZIP Network Alpha 2 для команд 0.8. Не распаковывайте исходники поверх `/opt/fzor-06` или `/opt/fzor-gate07`. Перед запуском с правами root сверьте хеш архива либо манифеста с доверенной копией. Проверка файлов по манифесту внутри ZIP сама по себе не подтверждает происхождение архива.
 
 В PuTTY откройте каталог, в который скачали оба файла выпуска. Проверьте сумму до распаковки. При ошибке остановитесь. Команды рассчитаны на прикреплённый автором ZIP. Автоматический архив GitHub имеет другое имя и контрольную сумму.
 
 ```bash
-sha256sum -c FZOR_0.8.0_preview1_SHA256SUMS.txt &&
+sha256sum -c FZOR_0.8.0_preview2_SHA256SUMS.txt &&
 D=$(mktemp -d) &&
-unzip -q FZOR_0.8.0_preview1_Source.zip -d "$D" &&
+unzip -q FZOR_0.8.0_preview2_Source.zip -d "$D" &&
 cd "$D/fzor" &&
 pwd
 ```

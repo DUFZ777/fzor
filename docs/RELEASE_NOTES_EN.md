@@ -1,5 +1,13 @@
 # FZOR release notes
 
+## Terminal console 0.8.0-preview.2 · 2 January 2027
+
+[GitHub release](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.2) · [Zenodo · 10.5281/zenodo.25896029](https://doi.org/10.5281/zenodo.25896029) · [Russian setup](CONSOLE_RU.md) · [Tests](../TEST_RESULTS.txt)
+
+Use the standalone console with a working core or paired agent. It checks signatures through the existing client, discards stale snapshots and displays a short coordinator fingerprint. Participants can compare online workers and verified work without a public website. Read access does not enroll a new worker. The operator can check a fresh numerical result or control the local worker. The preview client can recover a lost submission reply without earning a second receipt.
+
+The console installs separately. The installed coordinator and gateway retain their versions. Transport and startup changes apply to the new source, not to an unchanged server. The first server installer remains for new hosts only.
+
 ## Ubuntu 0.8.0-preview.1 · 26 December 2026
 
 [GitHub release](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.1) · [Zenodo · 10.5281/zenodo.25667575](https://doi.org/10.5281/zenodo.25667575) · [Russian operator guide](PREVIEW_08_RU.md) · [Test record](../TEST_RESULTS.txt)
