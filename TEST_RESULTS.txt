@@ -1,41 +1,34 @@
-FZOR 0.8.0-preview.1 | Ubuntu volunteer trial | 26 December 2026
-Source of the executable code: DUFZ777/fzor @ 0497b03bfb202d167b634946bcc90689bec0a6e0
-The release revises documentation, citation metadata and checksums only.
-Runtime and test sources are unchanged from the tested code.
+FZOR 0.8.0-preview.2 | Terminal console | 2 January 2027
+Source base c0daa1f6a8300dca5635c852ca29860a2ecbaa9d plus the changes in this tag.
+Reproduce on the tagged source. The root SHA256SUMS covers the tracked files.
 
-Linux, Python 3.12.16
-- Core test discovery with the trial dependencies installed: 146 passed.
-- Separate database permissions test: 1 passed.
-- Development gateway package: 75 passed, including 44 shared application
-  tests. These totals overlap and must not be added as independent cases.
-- Python + PoCL OpenCL CPU: 58 receipts per client, 116 verified fragments,
-  zero failed attempts, zero active sessions after both clients left.
-- Three repeated runs with five concurrent clients on one host each verified
-  116 distinct fragments exactly once. No WAN performance was measured.
-- A local HTTPS proxy negotiated TLS 1.3. An untrusted certificate failed.
-- Reference results: prime count 78498, population variance
-  13460581959/64000000, Monte Carlo estimate 101/32.
+Local Linux, Python 3.12.16, temporary loopback fixtures
+- Original branch baseline, 146 tests passed. Two deadline tests logged a
+  BrokenPipeError. A lost submit response left the client without its receipt.
+- Updated core discovery with the trial dependencies, 155 passed, including
+  nine console and link tests. The deadline traces disappeared.
+- Separate database permissions test, 1 passed.
+- Development Network bundle, 4 operator + 5 VPN plan + 5 admin + 17 network
+  + 44 app tests passed. The app suite overlaps the core suite.
+- Two client certificates saw the same coordinator fingerprint and two workers.
+  Eight receipts, four per client, 78,498 primes through one million.
+- A socket closed after commit. A fresh signed retry returned the same receipt.
+  One commit and one credit. Two consecutive lost ACKs were also simulated.
+- Five worker processes over localhost HTTPS. Killing a worker after claim
+  returned its fragment to another worker after a short test lease.
+  Default leases are still 45 seconds. No WAN performance inference.
+- The disposable round produced 116 distinct fragments, 58 per client,
+  and no remaining session. Both Python and mixed Python/OpenCL CPU runs.
+  Variance 13460581959/64000000. Prime count 78498. Monte Carlo 101/32.
+- TLS 1.3 loopback proxy accepted the test CA and rejected an untrusted
+  certificate. Three runs with five simultaneous clients each produced
+  116 different fragments and zero failed attempts per run.
+- Separate CLI processes verified opt-in, eight receipts and clean foreground
+  Ctrl+C shutdown. The listening socket closed. No paid services were used.
 
-The physical GPU, external multi-host enrollment, the public perimeter
-and the transient systemd demo on the operator's host require field tests.
-This record does not establish a speedup, energy savings or verified
-physical hardware identities. See docs/PREVIEW_08_RU.md for reproduction.
-
-Historical test record follows
---------------------------------
-FZOR 0.6.0 RC1 - experimental source candidate
-2026-12-16; local Linux execution environment, no native systemd/cgroup v2 available.
-Full suite: python3 -B -m unittest discover -s tests -v
-Ran 116 tests in 62.179s; OK.
-Existing 107 tests passed after initial changes; final suite 116/116.
-Observed integration: 3 simultaneous real leases for ONE worker identity; 3 exact commits;
-real multiprocessing spawn children with test-only injected capacity, exact reference result.
-Coordinator concurrency/authorization, resource telemetry bounds, multi-lease quarantine,
-actual-cgroup file validation (mocked fixture), settings validation, atomic persistence,
-local HTTP Host/Origin checks and form submission passed.
-Windows modern CPU-rate arithmetic tested; native Windows Job Object and user-manager
-systemd launch/limits not tested on this runner. Existing Windows 11 0.5 smoke test and
-RC3 five-VPS field report are historical, not 0.6 acceptance.
-First-node script shell syntax checked; native Ubuntu service install, actual cgroup,
-remote VPN/TLS connectivity and public network enrollment not accepted yet.
-No public enrollment, GPU compute, large distributed LLM, token or auto-update.
+Runner results for this revision are recorded separately by GitHub Actions
+https://github.com/DUFZ777/fzor/actions
+See .github/workflows/tests.yml for exact commands. Only successful runs
+for the relevant commit count. Hosted Windows is not Windows 10/11 hardware.
+These tests do not establish the health of the founder's live server, two
+physical hosts connected across the Internet, GPU support or cost savings.

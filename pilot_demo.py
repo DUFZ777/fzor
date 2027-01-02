@@ -35,10 +35,10 @@ def run():
             params1={'count':16000,'chunk':1000,'seed':88,'offset':10**15,'spread':50}; params2={'count':16000,'chunk':1000,'seed':123}; a=create(c1,OPS[1],params1); b=create(c2,OPS[2],params2)
             # Worker 1 receives a real signed grant over TLS, then gets killed.
             cmd="from transport import Client; from protocol import *; from pathlib import Path; import sys,time; c=Client(loads(Path(sys.argv[1]).read_bytes())); g=c.check_grant(c.call('/v1/claim',{'contract':CONTRACT})); print(canonical(g).decode(),flush=True); time.sleep(120)"
-            p=subprocess.Popen([sys.executable,'-c',cmd,str(d/'w1.json')],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True); procs.append(p)
+            p=subprocess.Popen([sys.executable,'-B','-c',cmd,str(d/'w1.json')],cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True); procs.append(p)
             line=p.stdout.readline(); assert line,'first worker did not acquire'; g=loads(line); p.kill(); p.wait(5); p.stdout.close(); lost=g['job']; killed=time.monotonic()
             for i in range(2,6):
-                p=subprocess.Popen([sys.executable,str(ROOT/'worker.py'),'--config',str(d/f'w{i}.json')],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); procs.append(p)
+                p=subprocess.Popen([sys.executable,'-B',str(ROOT/'worker.py'),'--config',str(d/f'w{i}.json')],cwd=ROOT,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); procs.append(p)
             recovered = None
             campaigns = ((c1, a), (c2, b))
             until = time.monotonic() + 70

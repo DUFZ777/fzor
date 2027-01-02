@@ -6,11 +6,21 @@ FZOR tests whether volunteers can pool spare computing time to make research les
 
 Try a concrete example. A requester asks how many primes are at most one million. The coordinator splits the range into fragments. Workers request fragments within limits set by their owners. A worker that goes offline can be replaced when its lease expires. The coordinator recomputes each fresh result, caches verified work and returns **78,498**. A repeat can reuse the cache. Full verification costs CPU time, so sharing does not guarantee savings.
 
+## See your network from a terminal
+
+**[Console 0.8.0-preview.2](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.2)** · [Установка одной команды в Ubuntu](docs/CONSOLE_RU.md) · [Standalone command](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.2/fzor.py) · [Test record](TEST_RESULTS.txt)
+
+After [installing the command](docs/CONSOLE_RU.md), run **`fzor`** on an enrolled Ubuntu machine or **`sudo fzor`** on the standard first server. Use `fzor status` for one snapshot and `fzor status --json` for monitoring. No domain, dashboard service or additional port is required. [Windows and trial instructions](docs/CONSOLE_RU.md).
+
+The first line identifies the coordinator by a short fingerprint. Compare it with a peer to check which network you are watching. A fresh signed reply reports online and busy worker identities, queue length and verified work. The core also reports CPU and memory limits when available. A missing reply displays an unknown state. The coordinator can run a worker on the same machine and is never added as an extra worker.
+
+**Help build FZOR.** We need reproducible two-machine tests, Windows 10/11 reports and measurements on physical OpenCL devices. [Pick a task](CONTRIBUTING.md) or [open an issue](https://github.com/DUFZ777/fzor/issues/new/choose). Keep infrastructure and personal details private.
+
 ## Try a volunteer round on Ubuntu
 
-**[Ubuntu 0.8.0-preview.1](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.1)** · [Zenodo · 10.5281/zenodo.25667575](https://doi.org/10.5281/zenodo.25667575) · [Инструкция для Ubuntu](docs/PREVIEW_08_RU.md) · [Check an installed server](docs/PREVIEW_08_RU.md#действующий-сервер) · [Download ZIP](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_Source.zip) · [SHA-256](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_SHA256SUMS.txt)
+**[Ubuntu 0.8.0-preview.2](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.2)** · [Zenodo · 10.5281/zenodo.25896029](https://doi.org/10.5281/zenodo.25896029) · [Инструкция для Ubuntu](docs/PREVIEW_08_RU.md) · [Check an installed server](docs/PREVIEW_08_RU.md#действующий-сервер) · [Download ZIP](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.2/FZOR_0.8.0_preview2_Source.zip) · [SHA-256](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.2/FZOR_0.8.0_preview2_SHA256SUMS.txt)
 
-On Ubuntu 24.04 x86-64 with Python 3.12 and `python3-venv`, save the two release files in an empty directory. Run `sha256sum -c FZOR_0.8.0_preview1_SHA256SUMS.txt` there, then extract `FZOR_0.8.0_preview1_Source.zip` and enter `fzor/` as an ordinary user. The test fetches hash-pinned dependencies, uses a temporary directory, and runs two clients against an isolated loopback coordinator.
+On Ubuntu 24.04 x86-64 with Python 3.12 and `python3-venv`, save the two release files in an empty directory. Run `sha256sum -c FZOR_0.8.0_preview2_SHA256SUMS.txt` there, then extract `FZOR_0.8.0_preview2_Source.zip` and enter `fzor/` as an ordinary user. The test fetches hash-pinned dependencies, uses a temporary directory, and runs two clients against an isolated loopback coordinator.
 
 ```bash
 python3 -I -B verify_release.py
@@ -58,7 +68,7 @@ python3 -B local_compute.py prime-count-v1 '{"limit":1000000,"chunk":100000}'
 
 The result should contain `"prime_count": 78498`. The integrity check rejects unlisted files, including `.git` and `__pycache__`. Use an extracted archive for that check. The `-B` flag prevents Python from adding bytecode files.
 
-For the core tests and the five-process demo, extract the [0.8 preview](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.1/FZOR_0.8.0_preview1_Source.zip) into a separate clean directory. It includes a fix for a timing issue in the demo's recovery check. The Alpha 2 tag predates this fix. Install OpenSSL and run the following commands in the new directory. The [Network suite](network/README.md#test-without-installing-services) runs separately.
+For the core tests and the five-process demo, extract the [0.8 preview](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.2/FZOR_0.8.0_preview2_Source.zip) into a separate clean directory. It includes a fix for a timing issue in the demo's recovery check. The Alpha 2 tag predates this fix. Install OpenSSL and run the following commands in the new directory. The [Network suite](network/README.md#test-without-installing-services) runs separately.
 
 ```bash
 python3 -B verify_release.py
@@ -80,13 +90,13 @@ For technical context, see the [release notes](docs/RELEASE_NOTES_EN.md), [curre
 
 The Alpha 2 gateway uses a dedicated WireGuard tunnel and mutual TLS 1.3. Keep the coordinator and control panel on loopback. Never route preview traffic to the private pilot. Never publish keys, private inputs, raw host logs or the dashboard URL. Only use public numerical inputs. Review the [security policy](SECURITY.md) before connecting a computer.
 
-The core is limited to five active workers and five active requester credentials. A single trusted coordinator verifies fresh results. The private pilot has no public enrollment, automatic software deployment or high-availability guarantee. Windows resource isolation still needs native validation.
+The core is limited to five active workers and five active requester credentials. A single trusted coordinator verifies fresh results. The private pilot has no public enrollment, automatic software deployment or high-availability guarantee. See the [Windows CI results](https://github.com/DUFZ777/fzor/actions) for the tested runner. Physical Windows 10 and 11 devices need separate acceptance.
 
 ## Cite FZOR
 
 **Ubuntu trial**
 
-DU (2026). *FZOR — Open Reasoning: Verifiable Volunteer Computing for Bounded Numerical Tasks* (Version 0.8.0-preview.1) [Computer software]. Zenodo. [10.5281/zenodo.25667575](https://doi.org/10.5281/zenodo.25667575)
+DU (2027). *FZOR — Open Reasoning: Verifiable Volunteer Computing for Bounded Numerical Tasks* (Version 0.8.0-preview.2) [Computer software]. Zenodo. [10.5281/zenodo.25896029](https://doi.org/10.5281/zenodo.25896029)
 
 **Private gateway**
 

@@ -124,15 +124,29 @@ EOF
 systemd-analyze verify /etc/systemd/system/fzor06-coordinator.service /etc/systemd/system/fzor06-worker.service
 systemctl daemon-reload
 systemctl start fzor06-coordinator.service
-for i in {1..15}; do curl --noproxy "*" -fsS --max-time 2 http://127.0.0.1:18790/health && break; sleep 1; done
-curl --noproxy "*" -fsS http://127.0.0.1:18790/health | /usr/bin/python3 -c 'import sys,json; assert json.load(sys.stdin)["version"]=="0.6.0-rc1"'
-systemctl start fzor06-worker.service
-# Signed capacity and online count, not a mere systemctl active check.
-for i in {1..20}; do
-  if runuser -u "$RU" -- /usr/bin/python3 -B "$P/network_view.py" --config "$R/node.json" | /usr/bin/python3 -c 'import sys,json; d=json.load(sys.stdin); sys.exit(0 if d["workers_online"]==1 and d["reported_cpu_millicores"]>0 else 1)'; then break; fi
+ready=0
+for i in {1..15}; do
+  if curl --noproxy "*" -fs --max-time 2 http://127.0.0.1:18790/health | \
+     /usr/bin/python3 -I -B -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d.get("version")=="0.6.0-rc1" and d.get("status")=="ok" else 1)' 2>/dev/null; then
+    ready=1
+    break
+  fi
   sleep 1
 done
-runuser -u "$RU" -- /usr/bin/python3 -B "$P/network_view.py" --config "$R/node.json" | /usr/bin/python3 -c 'import sys,json; d=json.load(sys.stdin); assert d["workers_online"]==1 and d["reported_cpu_millicores"]>0; print(json.dumps(d,indent=2))'
+[[ $ready == 1 ]] || { echo 'Coordinator did not become ready' >&2; false; }
+systemctl start fzor06-worker.service
+# The first heartbeat can arrive before capacity. Only report failure after the wait.
+ready=0
+for i in {1..20}; do
+  if snapshot=$(runuser -u "$RU" -- /usr/bin/python3 -B "$P/network_view.py" --config "$R/node.json" 2>/dev/null) &&
+     /usr/bin/python3 -I -B -c 'import json,sys; d=json.load(sys.stdin); sys.exit(0 if d["workers_online"]==1 and d["reported_cpu_millicores"]>0 else 1)' <<<"$snapshot" 2>/dev/null; then
+    ready=1
+    break
+  fi
+  sleep 1
+done
+[[ $ready == 1 ]] || { echo 'No signed worker capacity after startup' >&2; false; }
+echo 'Verified coordinator and worker capacity'
 pid=$(systemctl show fzor06-worker.service -p MainPID --value)
 /usr/bin/python3 -B - "$P" "$pid" "$slots" "$memory" <<'PY'
 import sys
