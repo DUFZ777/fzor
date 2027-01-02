@@ -1,6 +1,8 @@
 # FZOR · сеть из терминала
 
-**0.8.0-preview.2** · [Выпуск](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.2) · [Один файл](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.2/fzor.py) · [Проверки](../TEST_RESULTS.txt)
+**0.8.0-preview.3** · [Выпуск](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.3) · [Один файл](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.3/fzor.py) · [Проверки](../TEST_RESULTS.txt)
+
+По умолчанию консоль работает на английском при любом языке системы. Введите `fzor --lang ru` для просмотра на русском или `fzor status --lang ru` для одной сводки. Язык влияет только на текущий запуск. JSON одинаков для обоих вариантов. [English instructions](CONSOLE_EN.md).
 
 Откройте терминал на подключённой машине и введите `fzor`. Если на этом сервере вы работаете через sudo, используйте `sudo fzor`. Команда опрашивает ваш координатор каждые пять секунд. Для просмотра не нужны сайт, домен и открытый входящий порт. Выход по Ctrl+C останавливает только просмотр.
 
@@ -22,7 +24,16 @@
 
 ## Ubuntu · действующий первый сервер
 
-Проверьте, что установлен стандартный узел 0.6. Если у вас только пробный раунд, перейдите к разделу о раунде. Для первого сервера в PuTTY под root выполните один раз следующий блок. Файл скачивается по HTTPS. До установки сверяется SHA-256. Существующая команда не перезаписывается.
+**Уже установлена preview.2**. Скачайте архив исходников preview.3 и его контрольную сумму из раздела Releases. Сверьте сумму и распакуйте в новый каталог. Запустите под root в папке `fzor` только эти команды.
+
+```bash
+python3 -I -B verify_release.py &&
+bash update-console.sh --apply
+```
+
+Скрипт проверяет обе версии, сравнивает полный отпечаток координатора до и после замены, сохраняет старую команду в каталоге под `/root` и возвращает её при ошибке контрольного запроса после замены. Ключи, службы и VPN сохраняются. При повторном запуске на preview.3 выводится текущая сводка. Другую версию скрипт не заменит. Закройте уже работающий экран через Ctrl+C и снова запустите `fzor`.
+
+**Первая установка консоли**. Проверьте, что установлен стандартный узел 0.6. Если у вас только пробный раунд, перейдите к разделу о раунде. Для первого сервера в PuTTY под root выполните один раз следующий блок. Файл скачивается по HTTPS. До установки сверяется SHA-256. Существующая команда не перезаписывается.
 
 ```bash
 (
@@ -34,8 +45,8 @@
   d=$(mktemp -d)
   trap 'rm -f "$d/fzor.py"; rmdir "$d"' EXIT
   cd "$d"
-  curl --proto '=https' --proto-redir '=https' -fLsS --max-time 60 -o fzor.py 'https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.2/fzor.py'
-  echo '978bf6ad81ac11b853c4103d9ef082ec58abedfabbc99991b5da0aff31ea2d07  fzor.py' | sha256sum -c -
+  curl --proto '=https' --proto-redir '=https' -fLsS --max-time 60 -o fzor.py 'https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.3/fzor.py'
+  echo '791f5f16aadb6333eb114d842227e38a03c52ed8d72e41af0c2a9247d86a6526  fzor.py' | sha256sum -c -
   install -m 755 -o root -g root fzor.py /usr/local/bin/fzor
   /usr/local/bin/fzor status
 )
@@ -73,8 +84,8 @@
   d=$(mktemp -d)
   trap 'rm -f "$d/fzor.py"; rmdir "$d"' EXIT
   cd "$d"
-  curl --proto '=https' --proto-redir '=https' -fLsS --max-time 60 -o fzor.py 'https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.2/fzor.py'
-  echo '978bf6ad81ac11b853c4103d9ef082ec58abedfabbc99991b5da0aff31ea2d07  fzor.py' | sha256sum -c -
+  curl --proto '=https' --proto-redir '=https' -fLsS --max-time 60 -o fzor.py 'https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.3/fzor.py'
+  echo '791f5f16aadb6333eb114d842227e38a03c52ed8d72e41af0c2a9247d86a6526  fzor.py' | sha256sum -c -
   install -m 755 fzor.py "$dest"
   "$dest" status
 )
@@ -89,7 +100,7 @@
 При [существующем сопряжении](../network/START_RU.md) скачайте `fzor.py` в отдельную папку, не внутрь проверенного пакета. В PowerShell перейдите в эту папку и введите фактический путь к каталогу `network` из вашей старой распаковки.
 
 ```powershell
-$expected = '978bf6ad81ac11b853c4103d9ef082ec58abedfabbc99991b5da0aff31ea2d07'
+$expected = '791f5f16aadb6333eb114d842227e38a03c52ed8d72e41af0c2a9247d86a6526'
 if ((Get-FileHash .\fzor.py -Algorithm SHA256).Hash -ne $expected) { throw 'Checksum mismatch' }
 $network = Read-Host 'Путь к папке network'
 $python = Join-Path $env:LOCALAPPDATA 'FZOR-Gate07\venv\Scripts\python.exe'
@@ -100,7 +111,7 @@ $python = Join-Path $env:LOCALAPPDATA 'FZOR-Gate07\venv\Scripts\python.exe'
 
 ## Временный раунд 0.8
 
-Из распаковки [исходного выпуска](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.2) в среде [пробного раунда](PREVIEW_08_RU.md#участие) укажите адрес и проверенный открытый ключ организатора. Участник может смотреть сводку без запуска вычислений.
+Из распаковки [исходного выпуска](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.3) в среде [пробного раунда](PREVIEW_08_RU.md#участие) укажите адрес и проверенный открытый ключ организатора. Участник может смотреть сводку без запуска вычислений.
 
 ```bash
 python3 -I -B fzor.py --url "$URL" --pin="$PIN"

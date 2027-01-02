@@ -1,5 +1,13 @@
 # FZOR release notes
 
+## 0.8.0-preview.3 · 2 January 2027
+
+[GitHub release](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.3) · [Zenodo](https://doi.org/10.5281/zenodo.25896575) · [English](CONSOLE_EN.md) · [Русский](CONSOLE_RU.md) · [Test record](../TEST_RESULTS.txt)
+
+The terminal now opens in English. Use `fzor --lang ru` for Russian. The signed network, authorization checks and machine-readable output keep their existing formats. A local status line explains when the private gateway is stopped.
+
+An existing Ubuntu operator can update just the verified preview.2 command. The new installer locks check wheel hashes for fresh Ubuntu x86-64 and Windows x64 environments. Installing the command leaves existing virtual environments, the operating system, gateway, keys and database untouched. Apply OS patches separately. No public admission or automatic upgrade is enabled.
+
 ## Terminal console 0.8.0-preview.2 · 2 January 2027
 
 [GitHub release](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.2) · [Zenodo · 10.5281/zenodo.25896029](https://doi.org/10.5281/zenodo.25896029) · [Russian setup](CONSOLE_RU.md) · [Tests](../TEST_RESULTS.txt)
