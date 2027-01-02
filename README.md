@@ -8,9 +8,9 @@ Try a concrete example. A requester asks how many primes are at most one million
 
 ## See your network from a terminal
 
-**[Console 0.8.0-preview.2](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.2)** · [Установка одной команды в Ubuntu](docs/CONSOLE_RU.md) · [Standalone command](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.2/fzor.py) · [Test record](TEST_RESULTS.txt)
+**[Console 0.8.0-preview.3](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.3)** · [English guide](docs/CONSOLE_EN.md) · [Инструкция на русском](docs/CONSOLE_RU.md) · [Standalone command](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.3/fzor.py) · [Test record](TEST_RESULTS.txt)
 
-After [installing the command](docs/CONSOLE_RU.md), run **`fzor`** on an enrolled Ubuntu machine or **`sudo fzor`** on the standard first server. Use `fzor status` for one snapshot and `fzor status --json` for monitoring. No domain, dashboard service or additional port is required. [Windows and trial instructions](docs/CONSOLE_RU.md).
+After [installing the command](docs/CONSOLE_EN.md), run **`fzor`** on an enrolled Ubuntu machine or **`sudo fzor`** on the standard first server. Use `fzor status` for one snapshot and `fzor status --json` for monitoring. No domain, dashboard service or additional port is required. English is the default in all system locales. Use `fzor --lang ru` for Russian. [Upgrade an existing console](docs/CONSOLE_EN.md#existing-ubuntu-server).
 
 The first line identifies the coordinator by a short fingerprint. Compare it with a peer to check which network you are watching. A fresh signed reply reports online and busy worker identities, queue length and verified work. The core also reports CPU and memory limits when available. A missing reply displays an unknown state. The coordinator can run a worker on the same machine and is never added as an extra worker.
 
@@ -18,9 +18,9 @@ The first line identifies the coordinator by a short fingerprint. Compare it wit
 
 ## Try a volunteer round on Ubuntu
 
-**[Ubuntu 0.8.0-preview.2](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.2)** · [Zenodo · 10.5281/zenodo.25896029](https://doi.org/10.5281/zenodo.25896029) · [Инструкция для Ubuntu](docs/PREVIEW_08_RU.md) · [Check an installed server](docs/PREVIEW_08_RU.md#действующий-сервер) · [Download ZIP](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.2/FZOR_0.8.0_preview2_Source.zip) · [SHA-256](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.2/FZOR_0.8.0_preview2_SHA256SUMS.txt)
+**[Ubuntu 0.8.0-preview.3](https://github.com/DUFZ777/fzor/releases/tag/v0.8.0-preview.3)** · [Zenodo · 10.5281/zenodo.25896575](https://doi.org/10.5281/zenodo.25896575) · [Инструкция для Ubuntu](docs/PREVIEW_08_RU.md) · [Check an installed server](docs/PREVIEW_08_RU.md#действующий-сервер) · [Download ZIP](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.3/FZOR_0.8.0_preview3_Source.zip) · [SHA-256](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.3/FZOR_0.8.0_preview3_SHA256SUMS.txt)
 
-On Ubuntu 24.04 x86-64 with Python 3.12 and `python3-venv`, save the two release files in an empty directory. Run `sha256sum -c FZOR_0.8.0_preview2_SHA256SUMS.txt` there, then extract `FZOR_0.8.0_preview2_Source.zip` and enter `fzor/` as an ordinary user. The test fetches hash-pinned dependencies, uses a temporary directory, and runs two clients against an isolated loopback coordinator.
+On Ubuntu 24.04 x86-64 with Python 3.12 and `python3-venv`, save the two release files in an empty directory. Run `sha256sum -c FZOR_0.8.0_preview3_SHA256SUMS.txt` there, then extract `FZOR_0.8.0_preview3_Source.zip` and enter `fzor/` as an ordinary user. The test fetches hash-pinned dependencies, uses a temporary directory, and runs two clients against an isolated loopback coordinator.
 
 ```bash
 python3 -I -B verify_release.py
@@ -68,7 +68,7 @@ python3 -B local_compute.py prime-count-v1 '{"limit":1000000,"chunk":100000}'
 
 The result should contain `"prime_count": 78498`. The integrity check rejects unlisted files, including `.git` and `__pycache__`. Use an extracted archive for that check. The `-B` flag prevents Python from adding bytecode files.
 
-For the core tests and the five-process demo, extract the [0.8 preview](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.2/FZOR_0.8.0_preview2_Source.zip) into a separate clean directory. It includes a fix for a timing issue in the demo's recovery check. The Alpha 2 tag predates this fix. Install OpenSSL and run the following commands in the new directory. The [Network suite](network/README.md#test-without-installing-services) runs separately.
+For the core tests and the five-process demo, extract the [0.8 preview](https://github.com/DUFZ777/fzor/releases/download/v0.8.0-preview.3/FZOR_0.8.0_preview3_Source.zip) into a separate clean directory. It includes a fix for a timing issue in the demo's recovery check. The Alpha 2 tag predates this fix. Install OpenSSL and run the following commands in the new directory. The [Network suite](network/README.md#test-without-installing-services) runs separately.
 
 ```bash
 python3 -B verify_release.py
@@ -96,7 +96,7 @@ The core is limited to five active workers and five active requester credentials
 
 **Ubuntu trial**
 
-DU (2027). *FZOR — Open Reasoning: Verifiable Volunteer Computing for Bounded Numerical Tasks* (Version 0.8.0-preview.2) [Computer software]. Zenodo. [10.5281/zenodo.25896029](https://doi.org/10.5281/zenodo.25896029)
+DU (2027). *FZOR — Open Reasoning: Verifiable Volunteer Computing for Bounded Numerical Tasks* (Version 0.8.0-preview.3) [Computer software]. Zenodo. [10.5281/zenodo.25896575](https://doi.org/10.5281/zenodo.25896575)
 
 **Private gateway**
 
